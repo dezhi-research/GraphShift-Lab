@@ -1,0 +1,41 @@
+# Python and environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.eggs/
+
+# Test, lint, and coverage artifacts
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local configuration and secrets
+.env
+.env.*
+.streamlit/secrets.toml
+.vscode/
+.idea/
+
+# Downloaded and generated graph data
+data/raw/
+data/cache/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Generated audit artifacts
+experiments/results/
+
+# Streamlit and OS artifacts
+.streamlit/credentials.toml
+.DS_Store
+Thumbs.db
+desktop.ini

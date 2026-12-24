@@ -1,0 +1,13 @@
+{
+  "training": {
+    "hidden_channels": 32,
+    "epochs": 120,
+    "learning_rate": 0.01,
+    "weight_decay": 0.0005,
+    "dropout": 0.5,
+    "coral_weight": 0.5
+  },
+  "seeds": [7, 17, 27],
+  "transfer_margin": 0.01,
+  "ece_bins": 10
+}

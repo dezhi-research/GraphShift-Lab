@@ -1,0 +1,16 @@
+{
+  "name": "demo-covariate-topology-label-noise",
+  "seed": 43,
+  "feature": {
+    "offset": 0.3,
+    "scale": 0.9,
+    "noise_std": 0.12
+  },
+  "edge": {
+    "drop_fraction": 0.15,
+    "add_fraction": 0.1
+  },
+  "label_noise": {
+    "flip_fraction": 0.05
+  }
+}

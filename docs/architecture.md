@@ -1,0 +1,191 @@
+# Architecture
+
+GraphShift-Lab is a layered web-first research application for graph-domain
+analysis, controlled distribution shifts, and graph adaptation diagnostics.
+Data loading, statistics, shift operators, baseline/GCN models, evaluation,
+calibration, plotting, and Streamlit presentation are separate so each layer can
+be tested without launching a browser.
+
+Stage 1 provides the observational graph workspace. Stage 2 adds controlled
+shift recipes, non-neural source-only baselines, a leakage-separated evaluation
+protocol, and the Shift lab. Stage 3 adds a graph-aware GCN baseline,
+unsupervised CORAL-GCN adaptation, multi-seed evaluation, ECE/Brier calibration,
+descriptive transfer diagnostics, and the Adaptation lab.
+
+## Module map
+
+| Area | Responsibility | Key files |
+| --- | --- | --- |
+| Dataset adapters | Synthetic graphs with optional shared latent centers, Planetoid loading, edge normalization, validation, caching, isolated source/target bundles | `graphshift/data/`, `graphshift/graph_ops.py` |
+| Analysis | Full-graph structural and label statistics with explicit directed, self-loop, and duplicate-edge semantics | `graphshift/analysis/statistics.py` |
+| Controlled shifts | Typed seeded recipes for target features, edges, and labels; immutable transformed copies and exact summaries | `graphshift/simulation/` |
+| Baselines and models | Majority/logistic source-only baselines, two-layer GCN, Deep CORAL loss, seeded GCN/CORAL-GCN training | `graphshift/models/` |
+| Evaluation | Split roles, source-only fitting/selection, metrics, ECE/Brier calibration, multi-seed adaptation study, transfer diagnosis, JSON records | `graphshift/evaluation/` |
+| Visualization | Seeded subgraph sampling, deterministic layout, pure Plotly figure builders | `graphshift/visualization/` |
+| Presentation | Streamlit entrypoint, shared sidebar, Overview/Compatibility/Shift/Adaptation/Methodology pages, theme, i18n lookups | `app.py`, `pages/`, `graphshift/ui.py`, `graphshift/i18n.py`, `assets/` |
+| Reproducibility | Typed configs, seed validation, Stage 1/2/3 CLIs and JSON records | `graphshift/config.py`, `graphshift/seeding.py`, `graphshift/audit.py`, `experiments/`, `configs/` |
+| Planned | External/PyGDA adapters, richer diagnostics, temporal models | `graphshift/diagnosis/`, `graphshift/temporal/` |
+
+## Data flow
+
+```text
+configs/stage1.json + configs/stage2_shift.json + configs/stage3.json
+        │
+        ▼
+DatasetRepository.load(key, seed) ──► DatasetBundle(spec, Data, provenance)
+        │
+        ├──► summarize_bundle / prepare_graph_plot_data / compatibility
+        │
+        └──► load_domain_pair(source, target)
+                    │
+                    ├──► apply_shift(target, ShiftRecipe) ──► ShiftedTarget(bundle, recipe, summary)
+                    │
+                    ├──► Stage 2: evaluate_baselines(source, target/shifted) ──► non-neural reports
+                    │
+                    └──► Stage 3: run_adaptation_study(source, target, Stage3Config, shift_recipe)
+                                  │
+                                  ├── fit_gcn(source, target_x, target_edge_index) for each seed × algorithm
+                                  ├── read target labels only after all fits ──► split metrics + ECE/Brier
+                                  └── mean±std aggregates + paired transfer diagnosis
+                                                │
+                                                ▼
+                         Streamlit pages / traceable JSON records
+```
+
+`DatasetRepository.load` returns a fresh `Data.clone()` on every call, including
+cache hits. `load_domain_pair` loads source and target separately, so they never
+share tensor storage. `apply_shift` returns another validated target object and
+never mutates its input. `fit_gcn` receives source `Data` plus target features
+and edge indices as separate arguments, so target labels are not available to
+training code.
+
+Synthetic source and target presets share latent class-conditional feature
+centers through `latent_seed=7`. Each domain seed still controls samples, noise,
+edges, splits, and layout. The normalized cache is `data/cache/v2/` because this
+generator semantics changed from Stage 1.
+
+## Shared Streamlit state
+
+`app.py` is the entrypoint. It configures the page, renders sidebar controls,
+registers the Overview, Domain compatibility, Shift lab, Adaptation lab, and
+Methodology pages with `st.navigation`, and runs the selected page. Shared
+sidebar widgets live in the entrypoint because Streamlit scopes widgets created
+inside a page to that page and clears them on page changes. Pages read the
+stored keys through `get_workspace_selection`.
+
+Shift lab recipe widgets and Adaptation lab experiment controls are page-scoped
+and reset on a full page switch, but their completed results can remain in
+session state. Adaptation lab uses `st.form`: changing controls does not train
+until **Run adaptation experiment** is submitted. If controls differ from the
+last submitted signature, the page says so and keeps showing the last completed
+run. If the shared workspace (`source`, `target`, seed) changes, it automatically
+runs with the current form values. This avoids accidental CPU training on every
+slider drag while keeping the web workflow responsive.
+
+## Graph contract
+
+Structural statistics use unweighted simple-graph semantics:
+
+- Parallel edges are collapsed before every count.
+- `directed=False` treats `(u, v)` and `(v, u)` as one unordered edge. Built-in
+  datasets use this mode; `edge_index` stores both arcs for PyG convention while
+  structural counts report one edge.
+- `directed=True` keeps ordered arcs distinct. Total degree is in-degree plus
+  out-degree; both means are in `GraphStatistics`.
+- `include_self_loops=False` removes loops. A retained loop contributes two to
+  total degree.
+- Density is `m / C(n, 2)` for loop-free undirected graphs, `m / (n(n-1))` for
+  loop-free directed graphs, with `n` diagonal pairs added when loops are
+  retained. Empty graphs return zero ratios.
+
+`prepare_graph_plot_data` performs the only sampling. When
+`num_nodes > max_plot_nodes`, it uses a seeded breadth-first snowball (continuing
+in another component if needed) and induced edges. Hover degrees are recomputed
+within the shown subgraph; full-graph distributions are never sampled. Isolated
+nodes are placed in a compact deterministic tray below the edge-bearing core.
+Plot positions are visualization artifacts, not learned embeddings.
+
+## Stage 2 controlled shifts and baselines
+
+`ShiftRecipe` contains a name, seed, and optional `FeatureShiftConfig`,
+`EdgeShiftConfig`, and `LabelNoiseConfig`; identity-only recipes are rejected.
+Operators run features → edges → labels, each using an independent local RNG
+stream derived from the recipe seed. The input target is not mutated.
+
+1. **Features:** `x' = scale*x + offset + N(0, noise_std^2)`.
+2. **Edges:** drop/add counts are rounded half up from the original canonical
+   edge count. Added edges sample only from original non-edges (no loops, no
+   dropped edges), so `shifted_edges = base_edges - dropped + added`.
+3. **Labels:** `flip_fraction` of nodes are chosen without replacement and get
+   a uniformly chosen different class.
+
+`ShiftSummary` records exact changes. Stage 2 `source_only_v1` fits
+Majority/logistic baselines using source train, selects on source validation,
+refits on source train+validation, and only then scores source test, target
+validation (diagnostic), and target test (final). Metrics are accuracy, balanced
+accuracy, macro-F1 over the fixed class schema, per-class F1, support, and a
+confusion matrix.
+
+## Stage 3 graph adaptation study
+
+`fit_gcn` trains `source_only_gcn` or `coral_gcn` for one seed. Both use a
+two-layer `GCNConv` encoder/classifier. Features are standardized with
+source-train mean/std only. Source-only training minimizes cross-entropy on
+source-train nodes. CORAL-GCN adds `coral_weight` times the mean squared
+difference between source and target penultimate-feature covariances. Target
+labels are never passed to `fit_gcn`; target features and edge indices are
+unlabeled inputs for alignment/inference. Global PyTorch and Python RNG states
+are saved and restored around each run.
+
+`run_adaptation_study` validates schema compatibility and undirected,
+loop-free graph contracts, applies an optional shift recipe, fits every
+algorithm for every configured seed, then evaluates full-node logits on
+`source_test`, `target_val`, and `target_test`. Training uses the configured
+fixed epochs and final epoch for every seed: no target-validation or target-test
+checkpoint/hyperparameter selection. Target-test labels are read only after all
+seed runs are fitted.
+
+For each split, `evaluate_split` and `calibration_from_logits` produce
+accuracy, balanced accuracy, macro-F1, per-class metrics, confusion matrix, ECE
+(equal-width confidence bins), and multiclass Brier score. Aggregates store
+mean and sample standard deviation across seeds. The transfer diagnostic is the
+paired target-test macro-F1 difference `CORAL-GCN - source-only GCN`: mean delta
+> `transfer_margin` → `positive_transfer`; < -margin → `negative_transfer`;
+otherwise `no_clear_change`. This fixed-margin description is not a
+significance test.
+
+`configs/stage3.json` stores training budget, seeds, margin, and ECE bins.
+`experiments/run_stage3_adaptation.py` writes the traceable Stage 3 JSON record;
+`pages/4_Adaptation_Lab.py` runs the same study core through a form-driven UI.
+PyGDA or external adaptation adapters and other neural encoders are not
+implemented.
+
+## Reproducibility and isolation
+
+- Seeds are validated integers in `[0, 2_147_483_647]`, explicit across sidebar,
+  configs, CLIs, shift recipes, GCN/CORAL training, and public functions.
+- Synthetic generation, shifts, sampling, and GCN training use local seeded RNG
+  state; global RNG state is restored/unchanged after public experiments.
+- Normalized graph tensors live under `data/cache/v2/` with atomic replacement.
+  Downloaded datasets, if any, live under `data/raw/` and are git-ignored.
+- Stage 1 audit records config, runtime, provenance, full statistics,
+  distributions, integrity, compatibility, and explicitly no model/metrics.
+- Stage 2 records shift recipe/summary and unshifted+shifted evaluation reports
+  with per-split metrics and selection records.
+- Stage 3 records configs, condition, shift summary, compatibility, runtime,
+  per-seed metrics/calibration, aggregates, protocol, and diagnosis.
+- `check_domain_compatibility` checks task, feature dimension, feature
+  semantics, class count, and label semantics separately.
+- Streamlit `AppTest` smoke tests cover rendering and multipage navigation.
+  Interactive behavior (sidebar changes, Plotly hover/zoom/pan, form submission
+  in Adaptation lab, real-data selection) is verified in a real browser during
+  release verification because this Streamlit version's AppTest element tree
+  drops shared sidebar widgets after a widget-triggered rerun.
+
+## Extension points
+
+Stage 4 can add temporal data and cross-domain dynamic link prediction in
+`graphshift/temporal/`. Richer diagnostics can use `graphshift/diagnosis/`.
+External/PyGDA adapters, significance testing of transfer, and extra encoders
+remain planned and must preserve current label-isolation and protocol rules.
+No Stage 4 or external-adapter result is claimed in this release.

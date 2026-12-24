@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graphshift-lab"
+version = "0.4.0"
+description = "An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "GraphShift-Lab contributors" }]
+keywords = [
+  "graph-machine-learning",
+  "distribution-shift",
+  "domain-adaptation",
+  "pytorch-geometric",
+  "streamlit",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Typing :: Typed",
+]
+dependencies = [
+  "numpy>=2.0,<3.0",
+  "pandas>=2.2,<4.0",
+  "torch>=2.7,<2.8",
+  "torch-geometric>=2.7,<3.0",
+  "streamlit>=1.48,<2.0",
+  "plotly>=6.0,<8.0",
+  "networkx>=3.3,<4.0",
+  "scikit-learn>=1.6,<2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.4,<10.0",
+  "ruff>=0.12,<1.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["graphshift*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".venv", "data", "experiments/results"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+  "network: downloads real Planetoid datasets from the internet",
+]

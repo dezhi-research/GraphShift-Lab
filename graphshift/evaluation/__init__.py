@@ -1,0 +1,61 @@
+"""Leakage-safe evaluation protocol and descriptive baseline metrics."""
+
+from graphshift.evaluation.adaptation import (
+    AdaptationConfigError,
+    SeedEvaluation,
+    Stage3Config,
+    Stage3Protocol,
+    Stage3Report,
+    TransferDiagnosis,
+    build_stage3_record,
+    classify_transfer,
+    diagnose_transfer,
+    load_stage3_config,
+    parse_seed_list,
+    run_adaptation_study,
+)
+from graphshift.evaluation.calibration import (
+    CalibrationMetrics,
+    brier_score,
+    calibration_from_logits,
+    expected_calibration_error,
+    probabilities_from_logits,
+)
+from graphshift.evaluation.protocol import (
+    BaselineEvaluation,
+    EvaluationProtocol,
+    EvaluationProtocolError,
+    EvaluationReport,
+    SplitMetrics,
+    default_baselines,
+    evaluate_baselines,
+    evaluate_split,
+)
+
+__all__ = [
+    "AdaptationConfigError",
+    "BaselineEvaluation",
+    "CalibrationMetrics",
+    "EvaluationProtocol",
+    "EvaluationProtocolError",
+    "EvaluationReport",
+    "SplitMetrics",
+    "SeedEvaluation",
+    "Stage3Config",
+    "Stage3Protocol",
+    "Stage3Report",
+    "TransferDiagnosis",
+    "brier_score",
+    "calibration_from_logits",
+    "build_stage3_record",
+    "classify_transfer",
+    "default_baselines",
+    "diagnose_transfer",
+    "evaluate_baselines",
+    "evaluate_split",
+    "expected_calibration_error",
+    "load_stage3_config",
+    "parse_seed_list",
+    "probabilities_from_logits",
+    "run_adaptation_study",
+]

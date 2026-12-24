@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="GraphShift-Lab mark">
+  <defs>
+    <linearGradient id="background" x1="24" y1="18" x2="296" y2="222" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0C2036"/>
+      <stop offset="0.56" stop-color="#143C56"/>
+      <stop offset="1" stop-color="#0F3D45"/>
+    </linearGradient>
+    <radialGradient id="sourceGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(94 112) rotate(90) scale(91 122)">
+      <stop stop-color="#38BDF8" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="targetGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(234 122) rotate(90) scale(86 114)">
+      <stop stop-color="#F59E0B" stop-opacity="0.31"/>
+      <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flow" x1="92" y1="190" x2="254" y2="176" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67E8F9"/>
+      <stop offset="0.5" stop-color="#A7F3D0"/>
+      <stop offset="1" stop-color="#FCD34D"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.05" fill="#DDEBFA" opacity="0.4"/>
+    </pattern>
+    <filter id="softShadow" x="-80%" y="-80%" width="260%" height="260%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#020617" flood-opacity="0.36"/>
+    </filter>
+    <filter id="halo" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <clipPath id="frame">
+      <rect x="20" y="18" width="280" height="204" rx="46"/>
+    </clipPath>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#FCD34D"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="18" width="280" height="204" rx="46" fill="url(#background)"/>
+  <g clip-path="url(#frame)">
+    <rect x="20" y="18" width="280" height="204" fill="url(#grid)"/>
+    <rect x="20" y="18" width="280" height="204" fill="url(#sourceGlow)"/>
+    <rect x="20" y="18" width="280" height="204" fill="url(#targetGlow)"/>
+
+    <g stroke="#8FD9FF" stroke-linecap="round" opacity="0.58">
+      <path d="M68 109 L106 68" stroke-width="2.2"/>
+      <path d="M68 109 L113 140" stroke-width="2.2"/>
+      <path d="M106 68 L151 93" stroke-width="1.8"/>
+      <path d="M113 140 L151 93" stroke-width="1.8"/>
+      <path d="M68 109 L151 93" stroke-width="1.2" opacity="0.5"/>
+    </g>
+    <g stroke="#FFD88A" stroke-linecap="round" opacity="0.62">
+      <path d="M215 72 L253 102" stroke-width="2.2"/>
+      <path d="M253 102 L224 151" stroke-width="2.2"/>
+      <path d="M215 72 L173 139" stroke-width="1.6" opacity="0.62"/>
+      <path d="M224 151 L173 139" stroke-width="1.8"/>
+      <path d="M253 102 L173 139" stroke-width="1.1" opacity="0.45"/>
+    </g>
+
+    <g fill="#38BDF8" opacity="0.28" filter="url(#halo)">
+      <circle cx="151" cy="93" r="13"/>
+      <circle cx="106" cy="68" r="13"/>
+    </g>
+    <g fill="#FBBF24" opacity="0.25" filter="url(#halo)">
+      <circle cx="253" cy="102" r="15"/>
+      <circle cx="173" cy="139" r="12"/>
+    </g>
+
+    <g filter="url(#softShadow)">
+      <circle cx="68" cy="109" r="10.5" fill="#38BDF8" stroke="#E3F7FF" stroke-width="2"/>
+      <circle cx="106" cy="68" r="8" fill="#7DD3FC" stroke="#E3F7FF" stroke-width="1.8"/>
+      <circle cx="113" cy="140" r="9" fill="#0EA5E9" stroke="#E3F7FF" stroke-width="1.8"/>
+      <circle cx="151" cy="93" r="7" fill="#BAE6FD" stroke="#F0FBFF" stroke-width="1.7"/>
+
+      <circle cx="215" cy="72" r="7" fill="#FDE68A" stroke="#FFF9E8" stroke-width="1.7"/>
+      <circle cx="253" cy="102" r="10.5" fill="#F59E0B" stroke="#FFF9E8" stroke-width="2"/>
+      <circle cx="224" cy="151" r="8.5" fill="#FB923C" stroke="#FFF9E8" stroke-width="1.8"/>
+      <circle cx="173" cy="139" r="7" fill="#FCD34D" stroke="#FFF9E8" stroke-width="1.7"/>
+    </g>
+
+    <path d="M91 189 C 136 207, 200 205, 253 179" fill="none" stroke="url(#flow)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="1.5 8.5" marker-end="url(#arrow)"/>
+    <circle cx="91" cy="189" r="3.2" fill="#67E8F9"/>
+  </g>
+  <rect x="20.75" y="18.75" width="278.5" height="202.5" rx="45.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.13" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,294 @@
+# GraphShift-Lab 中文使用指南
+
+[English](README.md) | **简体中文**
+
+**An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation**
+
+GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**本阶段（Stage 4，v0.4.0）以网页版为主要使用方式**：
+
+- **Overview**：并排查看源域 / 目标域图，检查完整图统计、交互式结构和度/类别分布。
+- **Shift lab**：用可控配方修改目标域特征、边和标签，查看偏移摘要及非神经基线结果。
+- **Adaptation lab**：在网页上运行多种子 GCN 与 CORAL-GCN 实验，查看迁移诊断、校准指标和可复现记录。
+- **Temporal lab**：在共享节点空间的合成时序域上运行严格因果的动态图链接预测分析，查看时间切分、边活动图、ROC-AUC/AP 与源域迁移差距。
+- **Domain compatibility / Methodology**：检查两域任务是否兼容，阅读统计、偏移、评估协议与限制说明。
+
+默认 Synthetic Source / Synthetic Target 数据对可完全离线使用。网页默认不依赖 CUDA 或 PyGDA；Stage 3 的 PyGDA / 外部适应算法适配器尚未集成，当前实现的是项目内置的两层 GCN 与 CORAL-GCN。Stage 4 使用独立的时间域数据对，不替代侧栏的静态节点分类数据集选择。
+
+![GraphShift-Lab 网页 Overview](docs/images/dashboard.png)
+
+## 快速开始（网页版）
+
+### 环境要求
+
+- Python 3.11
+- CPU 即可；无需 CUDA；无需安装 PyGDA
+- Windows / Linux / macOS
+
+当前工作目录中已经包含可用的 `.venv`（Python 3.11.18、CPU-only PyTorch 2.7.1）。如需重新安装：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
+```
+
+Linux / macOS 可将激活命令替换为 `source .venv/bin/activate`，其余命令相同；macOS 通常可跳过 CPU 专用 PyTorch 索引行。若只需使用网页端、不需要测试和 Ruff，可把最后一行的 `".[dev]"` 改为 `"."`。
+
+### 启动
+
+在项目根目录执行：
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+streamlit run app.py
+```
+
+打开终端显示的 URL（默认 `http://localhost:8501`）。如需更换端口：
+
+```powershell
+streamlit run app.py --server.port 8502
+```
+
+> 请始终从项目根目录启动，以便 `configs/`、`assets/` 和相对数据路径正确定位。
+
+## 网页页面导览
+
+### 侧栏：选择实验对象
+
+侧栏的 **Source domain / Target domain / Random seed** 是全局工作区设置：
+
+- 所有页面共享同一组源域、目标域和随机种子；
+- 在页面间切换时，这组选择会保留；
+- 更改源域、目标域或随机种子后，Shift lab / Adaptation lab 会针对新工作区运行；Temporal lab 使用自己的共享节点时序域，但会复用侧栏的 Random seed。
+
+内置可选数据集：
+
+- **Synthetic Source**、**Synthetic Target**：离线合成图，默认演示组合；
+- **Cora、CiteSeer、PubMed**：通过 PyTorch Geometric Planetoid 获取的真实引文图，首次需要网络。
+
+源域与目标域并不是任意组合都构成合法域适应任务。兼容性页面会分别检查 **Task、Feature dimension、Feature semantics、Class count、Label semantics**。不兼容时可以在 Overview 观察图，但 Shift lab 和 Adaptation lab 会阻止评分实验。
+
+### Overview：源 / 目标域总览
+
+- 源域与目标域并排的指标卡片：节点数、边数、特征维度、类别数、平均度、密度；
+- 两个交互式 Plotly 图：支持滚轮缩放、拖动平移、节点悬浮信息、按类别着色、按度调整节点大小；
+- 完整图的度分布和类别分布；
+- 数据集基本信息对比表；
+- 当图超过 `max_plot_nodes` 时显示采样子图；采样子图的节点度和悬浮信息只描述该子图，卡片与分布图始终基于完整图。
+
+### Domain compatibility：数据契约与兼容性
+
+- 展示源域 / 目标域契约表；
+- 逐项展示五项检查的通过或失败及原因；
+- 真实数据集（如 Cora 与合成目标域）通常不兼容，页面会明确警告，不把它当作合法迁移基准。
+
+### Shift lab：Stage 2 受控偏移
+
+进入 **Shift lab** 后：
+
+1. 在 **Controlled shift recipe** 中调整 Feature offset / scale / noise、Edge drop / add、Label flip；
+2. 页面自动生成偏移摘要（边变化、标签变化、features 是否变换）；
+3. 表格对比 **Unshifted target** 与 **Controlled shift** 两种条件下，`majority_class` 和 `logistic_regression` 在 `source_test`、`target_val`、`target_test` 上的指标；
+4. 展开 **Inspect model selection and protocol record** 可以确认超参数仅由源域验证集选择。
+
+Shift lab 的评估协议是“源域训练/源域验证选参，目标域验证仅诊断，目标域测试仅最终评分”。它不训练适应算法。
+
+![Shift lab 受控偏移页面](docs/images/shift-lab.png)
+
+![Shift lab 结果与解释边界](docs/images/shift-lab-results.png)
+
+### Adaptation lab：Stage 3 图适应实验（网页版核心）
+
+进入 **Adaptation lab** 后，在 **Experiment controls** 表单中设置：
+
+| 控件 | 含义 |
+| --- | --- |
+| **Target condition** | 使用受控偏移后的目标域（默认 `configs/stage2_shift.json` 配方）或未偏移目标域 |
+| **Hidden channels** | GCN 隐层维度，默认 32 |
+| **Epochs** | 训练轮数，默认 120，每个种子都训练到固定最后一轮 |
+| **CORAL weight** | CORAL 协方差对齐损失权重；source-only GCN 不使用该值，CORAL-GCN 使用 |
+| **Learning rate** | Adam 学习率，默认 0.01 |
+| **Seeds** | 逗号分隔的随机种子，默认 `7, 17, 27` |
+
+表单下方点击 **Run adaptation experiment**。更改控件后不会在你未提交时自动训练；页面会提示“Controls changed…”，并继续显示上一次完成的结果。更换侧栏数据集或随机种子时，会自动按新工作区重跑。
+
+页面会展示：
+
+- **Source-only GCN** 与 **CORAL-GCN** 的 target-test macro-F1 均值 ± 样本标准差；
+- **Paired mean delta**：CORAL-GCN 减 source-only GCN 的平均配对差值；
+- 描述性迁移诊断：`positive_transfer`、`negative_transfer` 或 `no_clear_change`；
+- 6 行汇总表：两个方法 × `source_test` / `target_val` / `target_test`，包含 macro-F1、accuracy、balanced accuracy、ECE、Brier 的 mean ± std；
+- 三个可展开 JSON 记录：运行配置与偏移摘要、逐种子指标与校准、完整协议与诊断记录；
+- 防泄漏协议和“不要过度解读”提示。
+
+![Adaptation lab：实验控件、迁移诊断与汇总表](docs/images/adaptation-lab.png)
+
+![Adaptation lab：结果、校准、防泄漏协议与解释边界](docs/images/adaptation-lab-results.png)
+
+#### Stage 3 做了什么
+
+- **Source-only GCN**：两层 GCN，只用源域训练标签做交叉熵训练；目标图仅用于最终推理。
+- **CORAL-GCN**：共享同一个两层 GCN 编码器，在源域交叉熵之外加入源/目标隐层特征协方差差异的 Deep CORAL 惩罚。目标域节点只提供**无标签特征和边**。
+- 特征标准化只使用源域训练节点的均值和标准差。
+- 每个种子训练固定 epoch 到最后一轮，**不使用 target test 或 target val 选择 epoch / 超参数**。
+- 所有模型在所有种子上完成训练后，才读取 target-test 标签计算最终指标、校准和诊断。
+- 输出 accuracy、balanced accuracy、macro-F1、逐类 F1、支持数与混淆矩阵；汇总表额外给出 ECE 与多分类 Brier。
+- 迁移诊断是配对的 target-test macro-F1 差值：均值大于 margin 记为 `positive_transfer`，小于 -margin 记为 `negative_transfer`，否则 `no_clear_change`。这是一个**固定阈值的描述性规则，不是显著性检验**。
+
+#### 当前默认配置的一次实际结果
+
+在默认合成源/目标域、默认受控偏移（目标边 360 → 342、54 条删除、36 条新增、9 个标签翻转）和 3 个种子上，实际运行结果为：
+
+| 方法 | target-test macro-F1（mean ± sample std） | target-test ECE |
+| --- | ---: | ---: |
+| Source-only GCN | 0.5089 ± 0.0691 | 0.3932 ± 0.0735 |
+| CORAL-GCN | 0.6496 ± 0.0132 | 0.2583 ± 0.0299 |
+
+配对均值差为 **+0.1406**，按默认 margin 0.01 显示为 `positive_transfer`。这些是**这一个受控模拟、这两个具体模型、这组种子**的描述性数值；不能外推为一般域适应效果，也不构成显著性声明。
+
+### Temporal lab：Stage 4 跨域动态图链接预测
+
+**Temporal lab** 使用两个独立的合成时序域 **Temporal Source / Temporal Target**：
+
+- 源域与目标域共享 48 个节点身份与 8 维节点特征 schema；
+- 两个域都有 24 个整数时间步，每步 20 条无向边事件；
+- 目标域改变了节点活动性的相位、特征噪声和整体特征偏移；
+- 全局侧栏的 **Random seed** 会控制该时序研究的生成种子。
+
+网页展示：
+
+- 4 个域概览指标：节点数、时间跨度、源域边数、目标域边数；
+- 每时间步边事件数柱状图（灰 = warmup，蓝 = train，琥珀 = validation，青 = test）；
+- 严格按时间划分的切分表：warmup `0`、train `1–13`、validation `14–18`、test `19–23`；
+- 3 个预测器在 `source_test` / `target_val` / `target_test` 上的指标表：feature similarity（零样本）、source-trained temporal logistic（源域迁移模型）、target-supervised reference（目标域监督参考模型，**不是适应算法**）；
+- 指标：ROC-AUC、Average Precision、Accuracy@0.5、F1@0.5；
+- 可展开的时序协议与因果 pair feature 列表、模型选择记录、Stage 4 配置。
+
+因果与防泄漏规则：
+
+- 预测时间 `t` 的边时，只能看到时间戳严格小于 `t` 的边；
+- 7 个因果 pair features：特征 cosine、负 L2 距离、共同邻居、Jaccard、Adamic-Adar、优先连接、指数最近交互权重；
+- 每个时间步用局部随机种子从当前历史 + 当前正边之外的节点对中无放回采样负例；
+- 源域迁移模型只用源域 train 拟合、源域 val 选参；目标域监督参考模型用目标域 train/val 拟合/选参；
+- 源域模型与目标域参考模型都完成后，才构造目标域 test 例子并评分。
+
+![Temporal lab：动态图、严格时间切分与链接预测结果](docs/images/temporal-lab.png)
+
+![Temporal lab：链接预测汇总表、模型选择记录与解释边界](docs/images/temporal-lab-results.png)
+
+默认配置（v0.4.0）一次实际运行：
+
+| 预测器 | target-test ROC-AUC | target-test Average Precision |
+| --- | ---: | ---: |
+| Feature similarity（零样本） | 0.4899 | 0.5487 |
+| Source-trained temporal logistic | 0.6862 | 0.7553 |
+| Target-supervised reference | 0.6611 | 0.7280 |
+
+目标域监督参考减源域迁移模型的 ROC-AUC 差为 **-0.0251**。这只说明在这一个合成切分上源域迁移模型的 ROC-AUC 略高；**不说明不需要适应，也不是显著性检验或生产预测结论**。Stage 4 使用手工构造的因果 pair features 和线性模型，不是神经时序图网络。
+
+### Methodology：方法与限制
+
+页面集中说明：
+
+- 图统计口径（有向/无向、自环、重复边、密度、平均度）；
+- 大图可视化采样与完整图统计的区别；
+- 受控偏移各算子的精确定义、执行顺序和随机种子；
+- Stage 2 基线评估协议与 Stage 3 GCN/CORAL-GCN 多种子协议；
+- Stage 4 因果时序图契约、时间切分、pair features、负采样与链接预测诊断；
+- ECE / Brier 定义与迁移诊断规则；
+- 科研边界和已知限制。
+
+## 推荐网页使用流程
+
+1. 保持默认 Synthetic Source → Synthetic Target，先打开 **Overview** 检查指标与交互图。
+2. 打开 **Domain compatibility** 确认五项检查；不兼容组合只做观察，不做评分实验。
+3. 打开 **Shift lab**，调整偏移配方查看摘要和两种条件下的非神经基线结果。
+4. 打开 **Adaptation lab**，使用默认控件点击 **Run adaptation experiment**，查看两种 GCN 的多种子结果、ECE 和迁移诊断。
+5. 展开 **Inspect protocol and diagnosis record** 与 **Inspect per-seed metrics and calibration**，确认评估规则和每次种子的结果，而不是只看一个汇总数字。
+6. 如需真实数据，在侧栏选择 Cora / CiteSeer / PubMed。首次加载可能下载较慢；受限网络下建议继续使用合成数据。
+7. 打开 **Temporal lab**，查看 24 步时序域、严格按时间划分的 train/validation/test、边事件图，以及 feature similarity、源域时序迁移与目标域监督参考的 ROC-AUC/AP 对比。
+8. 在把任何结果用于研究判断前，阅读 Adaptation lab / Temporal lab 的解释边界和 Methodology 的限制。
+
+## 数据、缓存与配置
+
+| 配置 | 用途 |
+| --- | --- |
+| `configs/stage1.json` | 源域、目标域、随机种子、绘图节点预算、数据缓存目录 |
+| `configs/stage2_shift.json` | 默认受控偏移配方（特征偏移/缩放/噪声、边删减/新增、标签噪声） |
+| `configs/stage3.json` | Stage 3 GCN/CORAL-GCN 训练预算、种子、迁移 margin、ECE 分箱数 |
+| `configs/stage4.json` | Stage 4 时序生成种子、严格时间切分、负采样、最近衰减与 pair-logistic 设置 |
+
+- 默认合成图可离线生成；真实 Planetoid 数据首次加载通常需要访问网络。
+- 规范化图缓存位于 `data/cache/v2/`，当前版本因共享类中心的合成特征语义而使用缓存版本 v2。
+- 原始真实数据位于 `data/raw/`。
+- `.venv/`、`data/raw/`、`data/cache/`、`experiments/results/` 已在 `.gitignore` 中忽略，不应提交。
+- 迁移诊断、配置快照、运行时间戳和软件版本写入 `experiments/results/` 的 JSON；结果文件同样被 Git 忽略。
+
+> 验证环境曾遇到 PyG 内置 GitHub 下载超时；本地使用了来自官方 Planetoid 仓库镜像的原始文件放入 `data/raw/`，再由 PyG 正常处理。项目本身仍使用 PyG Planetoid 的标准数据来源，不重新分发数据集。
+
+## 命令行（可选）
+
+网页版是主要入口。命令行用于批处理和可追溯记录：
+
+```powershell
+# Stage 2 受控偏移 + 非神经基线
+python experiments\run_stage2_benchmark.py `
+  --config configs\stage1.json `
+  --shift-config configs\stage2_shift.json `
+  --output experiments\results\stage2-benchmark.json
+
+# Stage 3 多种子 GCN / CORAL-GCN
+python experiments\run_stage3_adaptation.py `
+  --config configs\stage1.json `
+  --stage3-config configs\stage3.json `
+  --shift-config configs\stage2_shift.json `
+  --output experiments\results\stage3-adaptation.json
+
+# Stage 4 跨域动态图链接预测
+python experiments\run_stage4_temporal.py `
+  --config configs\stage4.json `
+  --output experiments\results\stage4-temporal.json
+```
+
+Stage 3 CLI 支持 `--unshifted`、`--seeds 7,17,27` 等参数；Stage 4 CLI 支持 `--seed` 覆盖时序生成种子。完整参数可用 `--help` 查看。
+
+## 测试与质量检查
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+真实 Planetoid 测试为可选网络测试：
+
+```powershell
+$env:GRAPHSHIFT_RUN_NETWORK_TESTS = "1"
+$env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官方原始文件
+.\.venv\Scripts\python.exe -m pytest -m network -q
+```
+
+更完整的阶段验证记录、环境版本与测试覆盖清单见 [English README](README.md)。GitHub Actions 配置位于 `.github/workflows/ci.yml`；当前工作目录不是 Git 仓库，本次没有推送远程或执行 GitHub 托管 CI。
+
+## 当前范围与限制
+
+- **Stage 1**：图数据接口、合成/真实数据、合法性检查、缓存、统计、交互可视化与兼容性检查。
+- **Stage 2**：可控目标域偏移、非神经基线、源域选参与目标域测试隔离。
+- **Stage 3**：内置 Source-only GCN、CORAL-GCN、多种子评估、ECE/Brier 校准、描述性迁移诊断和 Adaptation lab。
+- **Stage 4**：共享节点合成时序域、严格时间划分、因果 pair features、时序链接预测基线/迁移模型/目标域监督参考、Temporal lab、JSON 记录。
+- **Planned**：PyGDA / 外部适应算法适配器、神经时序图网络、真实事件流验证、更丰富的迁移诊断与显著性分析。
+- 迁移诊断只是固定 margin 的配对均值差分类，不是显著性或因果结论。
+- 当前 CORAL-GCN 只做二阶特征协方差对齐；没有领域判别器、伪标签、目标域监督微调或其他适应策略。
+- GCN/CORAL-GCN 只支持无向、无存储自环的图契约；有向图统计仍可用，但不能进入 Adaptation lab。
+- Stage 4 只支持无向、静态节点特征的合成时序边事件流；不是神经时序图网络，也不覆盖真实事件日志或生产预测。
+- Temporal lab 中的目标域监督参考模型不是适应方法；跨域 ROC-AUC gap 只是单个合成切分的描述性量，不是显著性检验或泛化结论。
+- 合成图最多 1,500 个节点；受控偏移与合成结果不代表真实世界分布偏移。
+- 仅内置英文界面文案目录；本中文文档是使用说明，Streamlit 界面本身仍以英文为主。
+- GPU 路径未实现；所有网页实验在 CPU 上运行。
+
+## 许可证
+
+本项目使用 [MIT License](LICENSE)。

@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "train_end": 14,
+  "val_end": 19,
+  "warmup": 1,
+  "negatives_per_positive": 1,
+  "negative_seed": 7,
+  "recency_decay": 3.0,
+  "c_values": [0.01, 0.1, 1.0, 10.0],
+  "max_iter": 2000
+}

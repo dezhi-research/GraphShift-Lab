@@ -1,0 +1,8 @@
+{
+  "source": "synthetic-source",
+  "target": "synthetic-target",
+  "seed": 42,
+  "max_plot_nodes": 500,
+  "raw_dir": "data/raw",
+  "cache_dir": "data/cache"
+}
