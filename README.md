@@ -1,38 +1,83 @@
+<div align="center">
+
 # GraphShift-Lab
 
-[English](README.md) | [简体中文（网页版使用指南）](README.zh-CN.md)
+### An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation
 
-**An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation**
+**Inspect. Shift. Adapt. Predict. Explain.**
 
-GraphShift-Lab is a research-oriented Python project for inspecting graph
-domains under distribution shift. **Stage 1** established the CPU-first
-observational workspace: unified graph loading, integrity checks, full-graph
-statistics, schema-level compatibility checks, and interactive source/target
-visualizations. **Stage 2** adds controlled target-domain shift recipes,
-non-neural source-only baselines, and a strict leakage-separated evaluation
-protocol. **Stage 3** adds a graph-aware GCN baseline, unsupervised CORAL-GCN
-adaptation, multi-seed evaluation, ECE/Brier calibration, and descriptive
-transfer diagnostics in the web-first Adaptation lab. **Stage 4** adds a
-causally split cross-domain dynamic link-prediction study and Temporal lab.
-**Stage 5** adds a neural snapshot Temporal GCN, Neural temporal lab, and
-direct lab links / one-click web launch.
+[![CI](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Tests 270 passed](https://img.shields.io/badge/tests-270%20passed-success)](#testing-and-linting)
+[![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
+[![UI Bilingual](https://img.shields.io/badge/UI-English%20%2F%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0F766E)](#bilingual-web-interface)
 
-The default workspace uses seeded synthetic source and target graphs, so every
-implemented feature works without a network connection or a PyGDA installation.
-Stage 3 reports descriptive multi-seed diagnostics for controlled simulations
-only; it does not claim that domain adaptation works in general. PyGDA and
-external adaptation adapters are not integrated. Stage 4 is a synthetic
-shared-node temporal analysis, and Stage 5 is a small synthetic neural temporal
-study, not a production forecasting claim. On the default Stage 5 split the
-neural source-transfer model does not beat the Stage 4 engineered-feature
-baseline; this negative result is reported explicitly.
+[English](README.md) · [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Direct links](#direct-lab-links) · [Bilingual UI](#bilingual-web-interface) · [Roadmap](#roadmap)
 
-![GraphShift-Lab overview](docs/images/dashboard.png)
+<img src="docs/images/neural-temporal-lab.png" alt="GraphShift-Lab Neural temporal lab with Temporal GCN metrics and negative-result callout" width="94%" />
 
-*The default offline Overview: full-graph source/target metrics, compatibility
-verdict, and links to the Shift and Adaptation labs. Screenshots were captured
-from the running Streamlit app during verification. A web-first Chinese guide is
-available in [README.zh-CN.md](README.zh-CN.md).*
+**Six stages, one browser workspace, zero GPU required.**  
+From inspecting graph domains and applying controlled shifts to GCN adaptation,
+causal dynamic link prediction, neural temporal models, and a fully bilingual
+English / 简体中文 interface.
+
+</div>
+
+GraphShift-Lab is a research-oriented, CPU-first Python project for **understanding
+graph distribution shift through measurable experiments**. It is designed for
+researchers, students, and engineers who want more than a single accuracy number:
+you get the graph, the intervention, the baseline, the protocol, the calibration
+signal, the failure mode, and the reproducibility record in one place.
+
+**New in 0.6.0:** full **English / 简体中文** web UI with a sidebar language switch,
+bookmarkable `&lang=zh` links, bilingual documentation, Chinese charts and
+methodology, and a public-release README. The repository is now public.
+
+> **Research integrity is part of the product.** Stage 5 reports an explicit
+> negative result: its neural source-transfer Temporal GCN does **not** beat the
+> Stage 4 engineered-feature baseline on the default synthetic split. We show it
+> prominently instead of hiding it. All experiments are controlled synthetic
+> simulations, not production forecasting or evidence of general adaptation success.
+
+## Why GraphShift-Lab?
+
+- **One coherent research story.** Observational statistics → controlled shift →
+  source-only baselines → GCN / CORAL-GCN adaptation → causal temporal link
+  prediction → neural temporal GCN. Each stage builds on the previous protocol.
+- **Leakage is treated as a first-class design constraint.** Target-test labels
+  never enter fitting or model selection; temporal features only see history
+  strictly before the predicted time; target-test edges are constructed and
+  scored only after every model is fitted.
+- **Honest, traceable results.** Every headline number comes with its split,
+  seed configuration, protocol and caveats. JSON records capture configs,
+  runtime versions, per-seed metrics and descriptions. Negative results stay in
+  the UI and README.
+- **Web-first and bilingual.** Five interactive labs, a direct-access launcher,
+  bookmarkable URLs, a one-click Windows starter, and a one-click
+  **English / 简体中文** switch that covers navigation, controls, charts, callouts,
+  tables and methodology.
+- **CPU-first and reproducible.** Seeded synthetic data and CPU-only models work
+  offline; explicit seeds, isolated RNG state, typed configs, 270 passing
+  offline tests, Ruff checks and real Planetoid adapter tests are included.
+- **Permission to explore.** MIT licensed, modular packages, documented
+  extension points and a roadmap that names what is still *Planned*.
+
+## Six stages at a glance
+
+| Stage | Web lab | What it demonstrates | Headline result (default synthetic setup) |
+| --- | --- | --- | --- |
+| **1 — Observe** | Overview · Domain compatibility | Full-graph statistics, compatibility checks, interactive source/target views | Source 144 nodes / 302 edges; target 180 / 360; 5/5 compatibility checks pass |
+| **2 — Shift** | Shift lab | Typed feature / edge / label interventions and leakage-separated non-neural baselines | Controlled shift: 360 → 342 edges, 54 dropped, 36 added, 9 labels flipped |
+| **3 — Adapt** | Adaptation lab | Source-only GCN vs CORAL-GCN, multi-seed calibration and paired descriptive diagnosis | Target macro-F1 0.5089 → 0.6496; paired delta +0.1406 |
+| **4 — Predict (causal)** | Temporal lab | Chronological link prediction with causal pair features and seeded negatives | Source-transfer temporal logistic target ROC-AUC 0.6862 vs target reference 0.6611 |
+| **5 — Predict (neural)** | Neural temporal lab | Snapshot Temporal GCN with causal pair-feature fusion, 3 seeds and explicit limits | Neural source transfer 0.4996 ± 0.0101 — **does not beat Stage 4 baseline** |
+| **6 — Share** | Bilingual web UI | English / 简体中文 switching, direct lab URLs, one-click launch, public documentation | Toggle in sidebar; `/?lab=neural&lang=zh&seed=42` |
+
+> The table is a quick orientation, **not** a leaderboard. See
+> [Selected measured results](#selected-measured-results) for full metric names,
+> seed variability and interpretation boundaries. No significance tests are claimed.
 
 ## What is implemented
 
@@ -55,7 +100,7 @@ available in [README.zh-CN.md](README.zh-CN.md).*
 | Interactive Adaptation lab | Implemented | Web form to run GCN/CORAL-GCN, view mean ± std scores, calibration, protocol records, and diagnosis |
 | Transfer diagnostic | Implemented | Paired target-test macro-F1 delta with a fixed margin; descriptive, not a significance test |
 | Calibration and seed stability | Implemented | ECE, multiclass Brier, per-seed records, and mean ± sample standard deviation |
-| Traceable CLI records | Implemented | Stage 1 descriptive audit, Stage 2 shift benchmark, and Stage 3 adaptation diagnostic JSON records |
+| Traceable CLI records | Implemented | Stage 1–5 descriptive audits, benchmarks, adaptation and temporal JSON records |
 | Temporal graph contract | Implemented | Undirected timestamped edge events, static node features, shared node-space contracts, causal history access |
 | Synthetic temporal domains | Implemented | Seeded shared-node source/target streams with periodic activity shift, feature noise and offset |
 | Causal link-prediction study | Implemented | Chronological train/val/test steps, causal pair features, seeded negatives, temporal pair-logistic transfer model, target-supervised reference, ROC-AUC/AP metrics |
@@ -64,7 +109,9 @@ available in [README.zh-CN.md](README.zh-CN.md).*
 | Neural temporal link-prediction study | Implemented | Fixed-epoch source-transfer and target-supervised neural reference, per-seed metrics, mean ± sample std aggregates, descriptive paired ROC-AUC gap |
 | Interactive Neural temporal lab | Implemented | Stage 5 metrics, per-seed table, protocol/config, and explicit negative-result interpretation |
 | Direct lab links / one-click launcher | Implemented | Bookmarkable `/?lab=...&seed=...` URLs, Overview quick links, Windows `Open-GraphShift-Lab.cmd` |
-| English UI and i18n hook | Implemented | English is bundled; static labels use a translation catalog with English fallback |
+| Bilingual UI (English / 简体中文) | Implemented | Sidebar language switch, translated navigation / controls / charts / callouts / tables / methodology, `&lang=zh` URL pins Chinese |
+| Bilingual documentation | Implemented | Promotional English README, web-first Chinese guide, bilingual screenshot set |
+| Public repository release | Implemented | Public GitHub repository with topics, issue tracker, citation metadata and GitHub Actions CI configuration |
 | PyGDA / external adaptation adapters | **Planned** | Not integrated; Stage 3 implements only the in-house GCN and CORAL-GCN |
 | TGN / TGAT-style temporal memory networks | **Planned** | Stage 5 adds only a fixed-budget snapshot Temporal GCN with pair-feature fusion |
 | Real-world event-stream validation | **Planned** | No real timestamped event dataset or production forecasting claim |
@@ -72,6 +119,60 @@ available in [README.zh-CN.md](README.zh-CN.md).*
 “Compatible” means the two dataset contracts define the same
 node-classification schema. It is necessary for a meaningful direct transfer
 experiment, not sufficient for positive transfer.
+
+## Contents
+
+- [Why GraphShift-Lab?](#why-graphshift-lab) · [Six stages at a glance](#six-stages-at-a-glance)
+- [What is implemented](#what-is-implemented) · [Selected measured results](#selected-measured-results)
+- [Bilingual web interface](#bilingual-web-interface) · [Quick start](#quick-start) · [Direct lab links](#direct-lab-links)
+- [Graph and shift semantics](#graph-and-shift-semantics) · [Neural temporal link prediction (Stage 5)](#neural-temporal-link-prediction-stage-5) · [Reproducible CLI records](#reproducible-cli-records)
+- [Project architecture](#project-architecture) · [Testing and linting](#testing-and-linting) · [Research integrity](#research-integrity)
+- [Roadmap](#roadmap) · [Citation](#citation) · [License](#license)
+
+## Selected measured results
+
+These are actual local runs from the shipped configs. They are *descriptive
+controlled simulations*, not a leaderboard or significance claim.
+
+| Experiment | Primary metric | Result |
+| --- | --- | --- |
+| Stage 3 · Adaptation lab (controlled shift) | target-test macro-F1, mean ± sample std over seeds 7/17/27 | Source-only GCN **0.5089 ± 0.0691** · CORAL-GCN **0.6496 ± 0.0132** |
+| Stage 3 · paired diagnosis | CORAL-GCN minus source-only GCN | **+0.1406** → descriptive `positive_transfer` with fixed margin 0.01 |
+| Stage 4 · Temporal lab | target-test ROC-AUC / Average Precision | Source-temporal-logistic **0.6862 / 0.7553** · target-supervised reference 0.6611 / 0.7280 |
+| Stage 5 · Neural temporal lab | target-test ROC-AUC, mean ± sample std | Source-transfer Temporal GCN **0.4996 ± 0.0101** · target-supervised reference **0.6191 ± 0.0344** |
+| Stage 5 · paired neural gap | reference minus source transfer | **+0.1194 ± 0.0278** |
+
+**The headline finding is a negative one:** on the default synthetic split the
+Stage 4 engineered-feature source-transfer baseline (ROC-AUC 0.6862) beats the
+Stage 5 neural source-transfer Temporal GCN (0.4996 ± 0.0101). Stage 5 reports
+this directly in the lab and methodology. It is a property of this small fixed
+budget and synthetic setup, not a general statement about neural temporal models.
+
+## Bilingual web interface
+
+No more all-English web UI. Use the **Language / 语言** selector in the sidebar to
+switch the whole Streamlit interface between English and 简体中文. The switch
+persists across pages in the session and translates:
+
+- sidebar, navigation titles, page headers and hero;
+- controls, buttons, spinners and validation messages;
+- section headings, metric labels, table columns and expander labels;
+- callouts, methodology, interpretation boundaries and footers;
+- graph/chart labels, hover text and axis titles;
+- Chinese Methodology with 11 sections (including the Stage 5 negative result).
+
+You can also pin the language in a bookmarkable URL:
+`/?lab=neural&lang=zh&seed=42` opens the Neural temporal lab in Chinese with seed
+42. Use `lang=en` for English. The language setting is applied once from the URL,
+so later sidebar changes are not overridden.
+
+<p align="center">
+  <img src="docs/images/dashboard-zh.png" alt="Chinese Overview with language selector and direct lab links" width="48%" />
+  <img src="docs/images/neural-temporal-lab-zh.png" alt="Chinese Neural temporal lab with Temporal GCN metrics and negative-result callout" width="48%" />
+</p>
+
+*English and 简体中文 screenshots from the running app. The `English | 简体中文`
+switch is visible at the top of every sidebar.*
 
 ## Project architecture
 
@@ -121,7 +222,7 @@ GraphShift-Lab/
 │   ├── graph_ops.py                    # Directed/undirected, loop, duplicate semantics
 │   ├── config.py                       # Typed workspace configuration
 │   ├── audit.py                        # Stage 1 descriptive audit record
-│   ├── i18n.py                         # English-first message catalog hook
+│   ├── i18n.py                         # Bilingual English / 简体中文 catalog and locale helpers
 │   ├── links.py                        # Direct lab link keys, pages, URL helpers
 │   ├── seeding.py                      # Shared bounded seed validation
 │   ├── ui.py                           # Streamlit-only presentation helpers
@@ -148,6 +249,7 @@ GraphShift-Lab/
 ├── docs/architecture.md                # Data flow, invariants, extension points
 ├── docs/images/                        # Screenshots captured from the running app
 ├── README.zh-CN.md                     # Chinese web-first user guide
+├── CITATION.cff                        # Machine-readable citation metadata
 ├── assets/                             # Local CSS theme and SVG brand mark
 ├── .github/workflows/ci.yml            # Ruff + Pytest on Python 3.11
 ├── pyproject.toml / requirements.txt
@@ -215,6 +317,8 @@ streamlit run app.py
 Open the URL printed by Streamlit (by default `http://localhost:8501`). Launch
 from the repository root so relative paths in `configs/stage1.json` resolve.
 
+<a id="direct-lab-links"></a>
+
 ### Open a lab directly (bookmarkable links)
 
 The Overview now starts with a **DIRECT ACCESS** row of one-click lab links, and
@@ -231,6 +335,10 @@ Add `&seed=42` to pin the workspace seed, for example
 `http://127.0.0.1:8501/?lab=neural&seed=42`. The seed is applied once on the
 first request, so later sidebar edits still work. Direct routes are convenience
 redirects; they do not change any evaluation or leakage rule.
+
+Add `&lang=zh` for a Chinese interface or `&lang=en` for English:
+`http://127.0.0.1:8501/?lab=neural&lang=zh&seed=42`. You can also switch at any
+time with the **Language / 语言** selector in the sidebar.
 
 On Windows, double-click the repository's **`Open-GraphShift-Lab.cmd`** to
 start Streamlit if it is not already running, wait for the health endpoint,
@@ -250,6 +358,8 @@ and is not claimed here.
 
 What to try:
 
+0. Use the **Language / 语言** selector at the top of the sidebar to switch the
+   entire interface to 简体中文. Switch back to English at any time.
 1. Keep **Synthetic Source** and **Synthetic Target** selected. Both are
    generated locally and need no download. Compatible synthetic presets share
    latent class-conditional feature centers, so equal class names have a shared
@@ -806,6 +916,10 @@ history adjacency, snapshot Temporal GCN shapes/training/prediction, RNG
 restoration, seed reproducibility, mean ± sample std aggregation, neural
 target-test isolation, config validation, JSON record assembly, direct-link
 mapping, and Streamlit `AppTest` coverage of the Neural temporal lab.
+Stage 6 tests cover English/Chinese catalog completeness, sidebar language
+toggle, Chinese Overview / Methodology / Shift / Adaptation / Temporal/ Neural
+temporal lab rendering, translated charts/controls/tables, and `localize`
+fallback behavior.
 
 Live Planetoid tests are opt-in because they download real data:
 
@@ -824,14 +938,14 @@ GitHub Actions (`.github/workflows/ci.yml`) runs Ruff lint/format checks and
 the offline Pytest suite on Python 3.11 with CPU PyTorch. It does not run the
 network-marked tests.
 
-### Stage 5 verification record
+### Stage 6 verification record
 
 Verified before delivery on Windows 10 with Python 3.11.18, CPU-only PyTorch
 2.7.1, and the pinned direct dependencies:
 
 - `ruff check .` — all checks passed.
 - `ruff format --check .` — all project files formatted.
-- `pytest -q` — **262 passed, 3 skipped**; the skips are the opt-in live
+- `pytest -q` — **270 passed, 3 skipped**; the skips are the opt-in live
   Planetoid tests.
 - Live adapter tests — **3 passed** for real Cora, CiteSeer, and PubMed raw
   files staged from the official Planetoid mirror and processed by PyG.
@@ -844,8 +958,9 @@ Verified before delivery on Windows 10 with Python 3.11.18, CPU-only PyTorch
 - `streamlit run app.py` — served successfully; headless Chrome checks
   exercised Overview, Shift lab, Adaptation lab, the Adaptation form submit,
   Temporal lab, Neural temporal lab, direct `/?lab=...&seed=...` links, quick
-  launch row, inspection expanders, results tables, navigation/state retention,
-  and the incompatible-pair guard.
+  launch row, the **English → 简体中文** sidebar toggle, Chinese navigation and
+  page content, `&lang=zh` direct links, inspection expanders, results tables,
+  navigation/state retention, and the incompatible-pair guard.
 - `pip check` — no broken requirements.
 
 These checks validate the software path and the stated controlled simulations
@@ -861,11 +976,13 @@ claim.
 | **Stage 3** | **Implemented in this repository** | In-house two-layer GCN and CORAL-GCN, multi-seed CPU study, ECE/Brier calibration, fixed-margin paired transfer diagnosis, interactive Adaptation lab |
 | **Stage 4** | **Implemented in this repository** | Shared-node synthetic temporal domains, strict chronological causal splits, temporal pair features and negative sampling, source-transfer temporal logistic and target-supervised reference, Temporal lab and JSON record |
 | **Stage 5** | **Implemented in this repository** | Causal snapshot Temporal GCN with pair-feature fusion, fixed-budget seeds, source-transfer + target-supervised neural reference, mean ± std aggregates, Neural temporal lab, negative-result record |
+| **Stage 6** | **Implemented in this repository** | English / 简体中文 web UI switch, translated controls/charts/callouts/methodology, `&lang=zh` URL support, promotional bilingual README, public repository release |
 
 PyGDA or external adaptation adapters, TGN/TGAT-style temporal memory networks,
-real-world event-stream validation, public hosting, and statistical significance
-testing of transfer remain **Planned** and are not implemented. Direct links
-work against a locally running server; no public URL is claimed.
+real-world event-stream validation, public hosted Streamlit deployment, and
+statistical significance testing of transfer remain **Planned** and are not
+implemented. Direct links work against a locally running server; no public
+hosted URL is claimed.
 
 ## Known limitations
 
@@ -908,8 +1025,10 @@ work against a locally running server; no public URL is claimed.
 - Built-in graph contracts are simple, undirected, unweighted, and loop-free.
   Directed statistics work on custom `Data`, but node-link views omit
   arrowheads and no directed preset is exposed.
-- Only the English message catalog is bundled in the UI; the web-first Chinese
-  user guide is `README.zh-CN.md` (documentation, not a translated UI locale).
+- The UI ships English and Simplified Chinese. Raw JSON fields, code identifiers,
+  dataset schema IDs and model metric keys remain in English technical form;
+  translations can drift if new copy is added without updating the bilingual
+  catalog/tests. CI does not run browser end-to-end tests.
 - Python is restricted to 3.11 and PyTorch to the 2.7 series for the validated
   CPU dependency set; GPU execution is not implemented or tested.
 
@@ -918,7 +1037,7 @@ work against a locally running server; no public URL is claimed.
 Contributions are welcome through focused issues or pull requests:
 
 1. Open an issue describing the scientific or usability problem before a large
-   change. Keep Stage 5 claims proportional: fixed-margin diagnostics,
+   change. Keep Stage 6 claims proportional: fixed-margin diagnostics,
    controlled-simulation scores, and the neural negative result are not evidence
    of general adaptation or forecasting success.
 2. Branch from the main line, keep changes small and typed, and preserve the
@@ -934,6 +1053,24 @@ Please respect third-party licenses. PyTorch, PyTorch Geometric, Streamlit,
 Plotly, NetworkX, NumPy, Pandas, and Scikit-learn are used under their
 respective licenses; Planetoid datasets are obtained through PyTorch Geometric
 on first use and are not redistributed here.
+
+## Citation
+
+If GraphShift-Lab is useful in teaching, a report or a research prototype,
+please cite the repository:
+
+```bibtex
+@misc{graphshiftlab2026,
+  title  = {GraphShift-Lab: An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation},
+  author = {GraphShift-Lab Contributors},
+  year   = {2026},
+  url    = {https://github.com/dezhi-research/GraphShift-Lab},
+  note   = {MIT licensed research software, version 0.6.0}
+}
+```
+
+Machine-readable metadata is in [`CITATION.cff`](CITATION.cff). A citation is
+appreciated; it is not a claim of peer review or external validation.
 
 ## License
 

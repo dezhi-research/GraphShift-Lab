@@ -7,6 +7,7 @@ import math
 import pandas as pd
 import plotly.graph_objects as go
 
+from graphshift.i18n import localize
 from graphshift.visualization.transforms import GraphPlotData
 
 CLASS_COLORS: tuple[str, ...] = (
@@ -66,7 +67,7 @@ def build_graph_figure(plot_data: GraphPlotData, *, height: int = 438) -> go.Fig
     if plot_data.nodes.empty:
         _style(figure, height=height, top=12, left=12, right=12, bottom=12)
         figure.add_annotation(
-            text="No nodes to display.",
+            text=localize("No nodes to display.", "没有可显示的节点。"),
             x=0.5,
             y=0.5,
             xref="paper",
@@ -99,11 +100,18 @@ def build_graph_figure(plot_data: GraphPlotData, *, height: int = 438) -> go.Fig
         round(6.2 + 9.0 * math.sqrt(degree / max_degree), 2)
         for degree in plot_data.nodes["degree"].tolist()
     ]
-    degree_label = "Degree in shown subgraph" if plot_data.sampled else "Degree in full graph"
-    hover_template = (
+    degree_label = (
+        localize("Degree in shown subgraph", "所示子图中的度")
+        if plot_data.sampled
+        else localize("Degree in full graph", "完整图中的度")
+    )
+    hover_template = localize(
         "<b>Node %{customdata[0]}</b><br>%{customdata[2]}<br>"
         + degree_label
-        + ": %{customdata[1]}<extra></extra>"
+        + ": %{customdata[1]}<extra></extra>",
+        "<b>节点 %{customdata[0]}</b><br>%{customdata[2]}<br>"
+        + degree_label
+        + "：%{customdata[1]}<extra></extra>",
     )
 
     for class_index, group in plot_data.nodes.groupby("class_index", sort=True):
@@ -165,7 +173,10 @@ def build_degree_distribution_figure(
             y=distribution["count"].tolist(),
             customdata=distribution["share"].tolist(),
             marker={"color": color, "opacity": 0.9},
-            hovertemplate="Degree %{x}<br>Nodes: %{y:,}<br>Share: %{customdata:.1%}<extra></extra>",
+            hovertemplate=localize(
+                "Degree %{x}<br>Nodes: %{y:,}<br>Share: %{customdata:.1%}<extra></extra>",
+                "度 %{x}<br>节点数：%{y:,}<br>占比：%{customdata:.1%}<extra></extra>",
+            ),
         )
     )
     _style(figure, height=height, top=12, bottom=32, left=42, right=10)
@@ -173,7 +184,10 @@ def build_degree_distribution_figure(
         bargap=0.24,
         hovermode="closest",
         xaxis={
-            "title": {"text": "Total degree", "font": {"size": 11}},
+            "title": {
+                "text": localize("Total degree", "总度"),
+                "font": {"size": 11},
+            },
             "showgrid": False,
             "zeroline": False,
             "dtick": 1,
@@ -181,7 +195,10 @@ def build_degree_distribution_figure(
             "fixedrange": True,
         },
         yaxis={
-            "title": {"text": "Nodes", "font": {"size": 11}},
+            "title": {
+                "text": localize("Nodes", "节点数"),
+                "font": {"size": 11},
+            },
             "gridcolor": GRID_COLOR,
             "zeroline": False,
             "rangemode": "tozero",
@@ -207,7 +224,10 @@ def build_class_distribution_figure(
             orientation="h",
             customdata=distribution["share"].tolist(),
             marker={"color": colors, "opacity": 0.9},
-            hovertemplate="%{y}<br>Nodes: %{x:,}<br>Share: %{customdata:.1%}<extra></extra>",
+            hovertemplate=localize(
+                "%{y}<br>Nodes: %{x:,}<br>Share: %{customdata:.1%}<extra></extra>",
+                "%{y}<br>节点数：%{x:,}<br>占比：%{customdata:.1%}<extra></extra>",
+            ),
         )
     )
     _style(figure, height=height, top=8, bottom=24, left=8, right=16)
@@ -215,7 +235,10 @@ def build_class_distribution_figure(
         bargap=0.28,
         hovermode="closest",
         xaxis={
-            "title": {"text": "Nodes", "font": {"size": 11}},
+            "title": {
+                "text": localize("Nodes", "节点数"),
+                "font": {"size": 11},
+            },
             "showgrid": True,
             "gridcolor": GRID_COLOR,
             "zeroline": False,

@@ -20,6 +20,7 @@ def test_overview_renders_full_metrics_graphs_and_sidebar() -> None:
     assert not app.exception
     assert not app.error
     assert [(box.label, box.value) for box in app.selectbox] == [
+        ("Language / 语言", "en"),
         ("Source domain", "synthetic-source"),
         ("Target domain", "synthetic-target"),
     ]

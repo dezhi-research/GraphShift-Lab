@@ -30,6 +30,12 @@ from graphshift.data import (
     load_domain_pair,
 )
 from graphshift.data.catalog import get_spec, list_specs
+from graphshift.i18n import (
+    DEFAULT_LOCALE,
+    SUPPORTED_LOCALES,
+    get_active_locale,
+    localize,
+)
 from graphshift.i18n import translate as _
 from graphshift.links import LAB_LINKS
 from graphshift.seeding import MAX_SEED
@@ -45,6 +51,13 @@ from graphshift.visualization.transforms import GraphPlotData, prepare_graph_plo
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = ROOT / "assets"
+_DATASET_DESCRIPTIONS_ZH = {
+    "synthetic-source": "源域风格的合成基准：更强的同质性、更低的特征噪声。",
+    "synthetic-target": "目标域风格的合成基准：较弱的同质性、更高特征噪声与平均特征偏移。",
+    "cora": "PyG Planetoid 引用网络，使用词袋节点特征。",
+    "citeseer": "PyG Planetoid 引用网络，使用词袋节点特征。",
+    "pubmed": "PyG Planetoid 糖尿病文献网络，使用 TF-IDF 节点特征。",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,6 +146,20 @@ def render_sidebar(config: LabConfig) -> WorkspaceSelection:
             """,
             unsafe_allow_html=True,
         )
+        current_language = st.session_state.get("gs_language", DEFAULT_LOCALE)
+        if current_language not in SUPPORTED_LOCALES:
+            current_language = DEFAULT_LOCALE
+        st.selectbox(
+            _("sidebar.language"),
+            options=SUPPORTED_LOCALES,
+            index=SUPPORTED_LOCALES.index(current_language),
+            format_func=lambda locale: "English" if locale == "en" else "简体中文",
+            key="gs_language",
+            help=localize(
+                "Switch the language of the entire web interface.",
+                "切换整个网页界面的显示语言。",
+            ),
+        )
         st.markdown(
             f'<div class="gs-side-label">{_("sidebar.workspace")}</div>',
             unsafe_allow_html=True,
@@ -143,7 +170,10 @@ def render_sidebar(config: LabConfig) -> WorkspaceSelection:
             index=keys.index(current_source),
             format_func=lambda key: names[key],
             key="gs_source",
-            help=descriptions[current_source],
+            help=localize(
+                descriptions[current_source],
+                _DATASET_DESCRIPTIONS_ZH.get(current_source, descriptions[current_source]),
+            ),
         )
         source_spec = get_spec(source_key)
         st.caption(_source_meta(source_spec))
@@ -154,7 +184,10 @@ def render_sidebar(config: LabConfig) -> WorkspaceSelection:
             index=keys.index(current_target),
             format_func=lambda key: names[key],
             key="gs_target",
-            help=descriptions[current_target],
+            help=localize(
+                descriptions[current_target],
+                _DATASET_DESCRIPTIONS_ZH.get(current_target, descriptions[current_target]),
+            ),
         )
         target_spec = get_spec(target_key)
         st.caption(_source_meta(target_spec))
@@ -195,11 +228,15 @@ def get_workspace_selection(config: LabConfig) -> WorkspaceSelection:
 
 
 def _source_meta(spec: DatasetSpec) -> str:
-    origin = "downloads on first use" if spec.requires_download else "generated locally"
-    return f"{spec.num_features:,} features · {spec.num_classes} classes · {origin}"
+    origin = (
+        localize("downloads on first use", "首次使用时下载")
+        if spec.requires_download
+        else localize("generated locally", "本地生成")
+    )
+    return f"{spec.num_features:,} {localize('features', '特征')} · {spec.num_classes} {localize('classes', '类别')} · {origin}"
 
 
-@st.cache_resource(show_spinner="Loading graph domains…", max_entries=12)
+@st.cache_resource(show_spinner="Loading graph domains… / 正在加载图域…", max_entries=12)
 def _load_workspace(
     source_key: str,
     target_key: str,
@@ -282,7 +319,7 @@ def load_workspace_or_stop(selection: WorkspaceSelection, config: LabConfig) -> 
             config.cache_dir,
         )
     except (DatasetLoadError, GraphValidationError, OSError, ValueError) as exc:
-        st.error("Could not load the selected graph domains.")
+        st.error(localize("Could not load the selected graph domains.", "无法加载所选图域。"))
         st.caption(str(exc))
         st.stop()
         raise RuntimeError("Streamlit did not stop after a dataset loading error.") from exc
@@ -363,7 +400,9 @@ def render_compatibility_banner(
         tone = "warn"
         icon = "!"
         title = _("compat.warn.title")
-        failed_labels = ", ".join(check.label for check in report.failed_checks)
+        failed_labels = ", ".join(
+            _localized_check_label(check.label) for check in report.failed_checks
+        )
         body = _("compat.warn.body") + " " + _("compat.failed", checks=failed_labels)
     st.markdown(
         f"""
@@ -402,18 +441,23 @@ def render_domain_snapshot(workspace: Workspace) -> None:
 
 def _render_domain_snapshot(role: str, spec: DatasetSpec, statistics: GraphStatistics) -> None:
     role_label = _("domain.source") if role == "source" else _("domain.target")
-    provider = "Synthetic" if spec.provider == "synthetic" else "PyG Planetoid"
-    model = "Directed" if spec.directed else "Undirected"
+    provider = localize("Synthetic", "合成") if spec.provider == "synthetic" else "PyG Planetoid"
+    model = localize("Directed", "有向") if spec.directed else localize("Undirected", "无向")
+    task_label = (
+        localize("Node Classification", "节点分类")
+        if spec.task == "node_classification"
+        else spec.task.replace("_", " ").title()
+    )
     st.markdown(
         f"""
         <div class="gs-domain-head gs-domain-{role}">
           <div class="gs-domain-role"><span class="gs-domain-dot"></span>{role_label}</div>
           <div class="gs-domain-name">{_escape(spec.display_name)}</div>
-          <div class="gs-domain-desc">{_escape(spec.description)}</div>
+          <div class="gs-domain-desc">{_escape(localize(spec.description, _DATASET_DESCRIPTIONS_ZH.get(spec.key, spec.description)))}</div>
           <div class="gs-tag-row">
             <span class="gs-tag">{provider}</span>
-            <span class="gs-tag">{model} graph</span>
-            <span class="gs-tag">{_escape(spec.task.replace("_", " ").title())}</span>
+            <span class="gs-tag">{model} {localize("graph", "图")}</span>
+            <span class="gs-tag">{_escape(task_label)}</span>
           </div>
         </div>
         """,
@@ -575,6 +619,25 @@ def render_comparison_section(workspace: Workspace) -> None:
         _("section.comparison.caption"),
     )
     table = comparison_table(workspace.source_statistics, workspace.target_statistics)
+    if get_active_locale() == "zh":
+        table = table.rename(
+            columns={
+                "Metric": "指标",
+                "Source": "源域",
+                "Target": "目标域",
+                "Delta (target - source)": "差值（目标域 − 源域）",
+            }
+        )
+        table["指标"] = table["指标"].replace(
+            {
+                "Nodes": "节点数",
+                "Edges (structural view)": "边数（结构口径）",
+                "Features": "特征数",
+                "Classes": "类别数",
+                "Average degree": "平均度",
+                "Density": "密度",
+            }
+        )
     st.dataframe(table, hide_index=True, width="stretch")
 
 
@@ -582,7 +645,8 @@ def render_method_note() -> None:
     """Explain the counting rules that underpin every number on the overview."""
 
     st.markdown(
-        """
+        localize(
+            """
         <div class="gs-method-note">
           <div class="gs-method-note-title">Reading these numbers</div>
           <p>
@@ -596,6 +660,18 @@ def render_method_note() -> None:
           </p>
         </div>
         """,
+            """
+        <div class="gs-method-note">
+          <div class="gs-method-note-title">如何阅读这些数字</div>
+          <p>
+            统计量使用完整图。边计数按简单图处理：平行边会合并，无向域中的双向弧只计一次，
+            自环遵循数据集契约（所有内置域均排除）。平均度是平均总度；密度使用对应的
+            可能边数分母。度分布与类别分布图始终使用完整图计数。在采样的节点-连边视图中，
+            节点颜色仍表示类别，而节点大小和悬停度只描述当前展示的诱导子图。
+          </p>
+        </div>
+        """,
+        ),
         unsafe_allow_html=True,
     )
 
@@ -625,7 +701,7 @@ def render_quick_launch() -> None:
     """Render one-click lab entries and bookmarkable direct-link hints."""
 
     st.markdown(
-        '<div class="gs-section-eyebrow">DIRECT ACCESS</div>',
+        f'<div class="gs-section-eyebrow">{localize("DIRECT ACCESS", "直达入口")}</div>',
         unsafe_allow_html=True,
     )
     columns = st.columns(len(LAB_LINKS), gap="small")
@@ -633,34 +709,99 @@ def render_quick_launch() -> None:
         with column:
             st.page_link(
                 link.page,
-                label=link.title,
+                label=localize(link.title, link.title_zh),
                 icon=link.icon,
-                help=link.description,
+                help=localize(link.description, link.description_zh),
             )
     st.caption(
-        "Bookmark a lab directly: `/?lab=shift`, `/?lab=adaptation`, "
-        "`/?lab=temporal`, `/?lab=neural`. Add `&seed=42` to pin the workspace seed. "
-        "Windows users can double-click `Open-GraphShift-Lab.cmd` to start and open the "
-        "Neural temporal lab in one step."
+        localize(
+            "Bookmark a lab directly: `/?lab=shift`, `/?lab=adaptation`, "
+            "`/?lab=temporal`, `/?lab=neural`. Add `&seed=42` to pin the workspace seed. "
+            "Windows users can double-click `Open-GraphShift-Lab.cmd` to start and open the "
+            "Neural temporal lab in one step.",
+            "可直接收藏实验直达地址：`/?lab=shift`、`/?lab=adaptation`、"
+            "`/?lab=temporal`、`/?lab=neural`。加上 `&seed=42` 可固定工作区种子；"
+            "加上 `&lang=zh` 可固定中文界面。Windows 用户还可以双击 "
+            "`Open-GraphShift-Lab.cmd`，一步启动并打开神经时序实验室。",
+        )
     )
 
 
-def render_compatibility_checks(report: CompatibilityReport) -> None:
+def _localized_check_label(label: str) -> str:
+    return localize(
+        label,
+        {
+            "Task": "任务",
+            "Feature dimension": "特征维度",
+            "Feature semantics": "特征语义",
+            "Class count": "类别数",
+            "Label semantics": "标签语义",
+        }.get(label, label),
+    )
+
+
+def _localized_check_detail(check: object, workspace: Workspace | None) -> str:
+    detail = check.detail
+    if get_active_locale() != "zh" or workspace is None:
+        return str(detail)
+    source = workspace.pair.source.spec
+    target = workspace.pair.target.spec
+    key = check.key
+    passed = bool(check.passed)
+    if key == "task":
+        if passed:
+            return "两个域都声明受支持的节点分类任务。"
+        return "任务或任务语义不一致，或任务不受当前版本支持。"
+    if key == "feature_dimension":
+        if passed:
+            return f"两个域都声明 {source.num_features:,} 维输入特征。"
+        return (
+            f"特征维度不一致：源域 {source.num_features:,} 维，目标域 "
+            f"{target.num_features:,} 维；未实现特征适配器。"
+        )
+    if key == "feature_semantics":
+        if passed:
+            return f"两个域都声明特征空间 '{source.feature_schema}'。"
+        return (
+            f"特征空间不同：'{source.feature_schema}' 与 '{target.feature_schema}'。"
+            "仅维度相同并不能使特征语义可比。"
+        )
+    if key == "label_count":
+        if passed:
+            return f"两个域都声明 {source.num_classes} 个类别。"
+        return f"类别数不同：源域 {source.num_classes}，目标域 {target.num_classes}。"
+    if key == "label_semantics":
+        if passed:
+            return f"两个域都声明标签空间 '{source.label_schema}'，且类别名称一致。"
+        return (
+            f"标签空间不同：'{source.label_schema}' 与 '{target.label_schema}'。"
+            "仅类别数相同不能说明标签语义一致。"
+        )
+    return str(detail)
+
+
+def render_compatibility_checks(
+    report: CompatibilityReport,
+    *,
+    workspace: Workspace | None = None,
+) -> None:
     """Render each schema-level check as an accessible pass/fail row."""
 
     for check in report.checks:
         status_class = "pass" if check.passed else "fail"
         icon = "✓" if check.passed else "×"
-        status_text = "Passed" if check.passed else "Failed"
+        status_text = localize("Passed", "通过") if check.passed else localize("Failed", "未通过")
+        check_label = _localized_check_label(check.label)
+        check_detail = _localized_check_detail(check, workspace)
         st.markdown(
             f"""
             <div class="gs-check {status_class}">
               <div class="gs-check-status" aria-hidden="true">{icon}</div>
               <div>
-                <div class="gs-check-label">{_escape(check.label)}
+                <div class="gs-check-label">{_escape(check_label)}
                   <span class="gs-sr-only"> — {status_text}</span>
                 </div>
-                <div class="gs-check-detail">{_escape(check.detail)}</div>
+                <div class="gs-check-detail">{_escape(check_detail)}</div>
               </div>
             </div>
             """,
@@ -675,30 +816,55 @@ def render_contract_table(workspace: Workspace) -> None:
     target_spec = workspace.pair.target.spec
 
     def graph_model(spec: DatasetSpec) -> str:
-        direction = "Directed" if spec.directed else "Undirected"
-        loops = "self-loops included" if spec.include_self_loops else "no self-loops"
+        direction = (
+            localize("Directed", "有向") if spec.directed else localize("Undirected", "无向")
+        )
+        loops = (
+            localize("self-loops included", "包含自环")
+            if spec.include_self_loops
+            else localize("no self-loops", "无自环")
+        )
         return f"{direction} · {loops}"
 
     rows = [
-        ("Provider", source_spec.provider.title(), target_spec.provider.title()),
-        ("Task", source_spec.task, target_spec.task),
-        ("Feature space", source_spec.feature_schema, target_spec.feature_schema),
         (
-            "Feature dimension",
+            localize("Provider", "提供方"),
+            source_spec.provider.title(),
+            target_spec.provider.title(),
+        ),
+        (localize("Task", "任务"), source_spec.task, target_spec.task),
+        (
+            localize("Feature space", "特征空间"),
+            source_spec.feature_schema,
+            target_spec.feature_schema,
+        ),
+        (
+            localize("Feature dimension", "特征维度"),
             f"{source_spec.num_features:,}",
             f"{target_spec.num_features:,}",
         ),
-        ("Label space", source_spec.label_schema, target_spec.label_schema),
-        ("Class count", str(source_spec.num_classes), str(target_spec.num_classes)),
+        (localize("Label space", "标签空间"), source_spec.label_schema, target_spec.label_schema),
         (
-            "Class names",
+            localize("Class count", "类别数"),
+            str(source_spec.num_classes),
+            str(target_spec.num_classes),
+        ),
+        (
+            localize("Class names", "类别名称"),
             " · ".join(source_spec.label_names),
             " · ".join(target_spec.label_names),
         ),
-        ("Graph model", graph_model(source_spec), graph_model(target_spec)),
+        (localize("Graph model", "图模型"), graph_model(source_spec), graph_model(target_spec)),
     ]
     st.dataframe(
-        pd.DataFrame(rows, columns=["Contract", "Source", "Target"]),
+        pd.DataFrame(
+            rows,
+            columns=[
+                localize("Contract", "契约项"),
+                localize("Source", "源域"),
+                localize("Target", "目标域"),
+            ],
+        ),
         hide_index=True,
         width="stretch",
     )

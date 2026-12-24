@@ -12,7 +12,9 @@ protocol, and the Shift lab. Stage 3 adds a graph-aware GCN baseline,
 unsupervised CORAL-GCN adaptation, multi-seed evaluation, ECE/Brier calibration,
 descriptive transfer diagnostics, and the Adaptation lab. Stage 4 adds causal
 dynamic link prediction in the Temporal lab. Stage 5 adds a snapshot Temporal
-GCN, Neural temporal lab, and direct lab links / one-click local launch.
+GCN, Neural temporal lab, and direct lab links / one-click local launch. Stage 6
+adds an English / 简体中文 interface toggle, localized charts/methodology and
+query-parameter language selection.
 
 ## Module map
 
@@ -172,6 +174,27 @@ significance test.
 `pages/4_Adaptation_Lab.py` runs the same study core through a form-driven UI.
 PyGDA or external adaptation adapters and other neural encoders are not
 implemented.
+
+## Bilingual interface
+
+`graphshift/i18n.py` keeps parallel `en` and `zh` message catalogs plus
+`get_active_locale`, `translate` and `localize` helpers. The active locale comes
+from Streamlit session state (`gs_language`), defaults to English outside a
+session, and falls back to English for missing locale messages. The sidebar adds
+a **Language / 语言** selectbox (`English` / `简体中文`) before the workspace
+controls, so a language change reruns the current page while retaining the
+selected source, target, seed and any completed experiment state.
+
+`app.py` also accepts `?lang=en|zh` once, mirroring `?seed=42`; later sidebar
+edits are not overwritten. `pages/0_Overview.py` clears `lab` while redirecting.
+All pages and shared UI helpers use the catalog or bilingual `localize(en, zh)`
+for controls, metrics, tables, chart labels, callouts and interpretation
+boundaries. `pages/2_Methodology.py` renders a curated 11-section Chinese
+methodology when Chinese is active and preserves the full English reference
+otherwise. Raw JSON keys, code identifiers and schema IDs remain technical
+English. Bilingual tests cover catalog parity, the sidebar toggle and each page's
+Chinese rendering in AppTest; live browser checks cover switching both ways,
+Chinese navigation, `&lang=zh` deep links and persistence across pages.
 
 ## Stage 4 temporal link prediction
 

@@ -14,6 +14,8 @@ class LabLink:
     page: str
     icon: str
     description: str
+    title_zh: str
+    description_zh: str
 
 
 LAB_LINKS: tuple[LabLink, ...] = (
@@ -23,6 +25,8 @@ LAB_LINKS: tuple[LabLink, ...] = (
         "pages/3_Shift_Lab.py",
         ":material/tune:",
         "Open the controlled-shift lab and non-neural baseline evaluation.",
+        "偏移实验室",
+        "打开受控偏移与非神经基线评估实验。",
     ),
     LabLink(
         "adaptation",
@@ -30,6 +34,8 @@ LAB_LINKS: tuple[LabLink, ...] = (
         "pages/4_Adaptation_Lab.py",
         ":material/auto_graph:",
         "Open the GCN / CORAL-GCN multi-seed adaptation lab.",
+        "适应实验室",
+        "打开 GCN / CORAL-GCN 多种子域适应实验。",
     ),
     LabLink(
         "temporal",
@@ -37,6 +43,8 @@ LAB_LINKS: tuple[LabLink, ...] = (
         "pages/5_Temporal_Lab.py",
         ":material/timeline:",
         "Open the Stage 4 causal temporal link-prediction lab.",
+        "时序实验室",
+        "打开 Stage 4 因果时序链接预测实验。",
     ),
     LabLink(
         "neural",
@@ -44,6 +52,8 @@ LAB_LINKS: tuple[LabLink, ...] = (
         "pages/6_Neural_Temporal_Lab.py",
         ":material/hub:",
         "Open the Stage 5 Temporal GCN neural link-prediction lab.",
+        "神经时序实验室",
+        "打开 Stage 5 Temporal GCN 神经链接预测实验。",
     ),
 )
 

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If GraphShift-Lab is useful in teaching, a report, or a research prototype, please cite this repository."
+title: "GraphShift-Lab: An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation"
+type: software
+version: 0.6.0
+date-released: "2026-12-25"
+license: MIT
+url: "https://github.com/dezhi-research/GraphShift-Lab"
+repository-code: "https://github.com/dezhi-research/GraphShift-Lab"
+abstract: >-
+  A CPU-first, web-first research workspace for graph distribution shift:
+  observational statistics, controlled shifts, leakage-separated baselines,
+  GCN/CORAL-GCN adaptation diagnostics, causal dynamic link prediction, a
+  snapshot Temporal GCN, bilingual English/Simplified Chinese UI, and
+  reproducible JSON experiment records.
+keywords:
+  - graph machine learning
+  - distribution shift
+  - domain adaptation
+  - link prediction
+  - graph neural networks
+  - reproducibility
+  - Streamlit
+authors:
+  - name: "GraphShift-Lab Contributors"

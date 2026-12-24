@@ -97,11 +97,12 @@ def test_dataclass_replace_validates_overrides() -> None:
 
 def test_every_bundled_message_is_non_empty() -> None:
     assert DEFAULT_LOCALE == "en"
-    assert SUPPORTED_LOCALES == ("en",)
+    assert SUPPORTED_LOCALES == ("en", "zh")
     for locale, messages in TRANSLATIONS.items():
         assert messages
         for key, value in messages.items():
             assert key and value.strip(), f"empty message for {locale}:{key}"
+    assert set(TRANSLATIONS["zh"]) == set(TRANSLATIONS["en"])
 
 
 def test_translate_formats_and_falls_back_to_english() -> None:
@@ -113,3 +114,10 @@ def test_translate_formats_and_falls_back_to_english() -> None:
 def test_translate_unknown_key_is_not_silently_ignored() -> None:
     with pytest.raises(KeyError, match="Unknown translation key"):
         translate("missing.key")
+
+
+def test_chinese_messages_and_explicit_locale_are_bundled() -> None:
+    assert translate("sidebar.source", locale="zh") == "源域"
+    assert translate("metric.nodes", locale="zh") == "节点数"
+    assert "中英双语" in translate("hero.pill.stage", locale="zh")
+    assert translate("sidebar.source", locale="not-bundled") == "Source domain"

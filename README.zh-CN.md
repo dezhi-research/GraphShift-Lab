@@ -1,21 +1,72 @@
-# GraphShift-Lab 中文使用指南
+<div align="center">
 
-[English](README.md) | **简体中文**
+# GraphShift-Lab 中文指南
 
-**An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation**
+### 面向图分布偏移与域适应的交互式科研实验平台
 
-GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**本阶段（Stage 5，v0.5.0）以网页版为主要使用方式**：
+**观察 · 偏移 · 适应 · 预测 · 解释**
+
+[![CI](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Tests 270 passed](https://img.shields.io/badge/tests-270%20passed-success)](https://github.com/dezhi-research/GraphShift-Lab)
+[![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
+[![UI English / 简体中文](https://img.shields.io/badge/UI-English%20%2F%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0F766E)](#stage-6中英双语网页)
+
+[English](README.md) · **简体中文** · [快速开始](#快速开始网页版) · [Stage 6 双语](#stage-6中英双语网页)
+
+<img src="docs/images/neural-temporal-lab-zh.png" alt="中文 Neural temporal lab：Temporal GCN 指标与负结果提示" width="94%" />
+
+**六个阶段、一个浏览器工作台、无需 GPU。**  
+从图域诊断、受控偏移、GCN 域适应，到因果时序链接预测、神经时序模型，以及完整的
+English / 简体中文界面。
+
+</div>
+
+GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**本阶段（Stage 6，v0.6.0）以网页版为主要使用方式**，并且**整个网页界面支持 English / 简体中文即时切换**：
 
 - **Overview**：并排查看源域 / 目标域图，检查完整图统计、交互式结构和度/类别分布。
 - **Shift lab**：用可控配方修改目标域特征、边和标签，查看偏移摘要及非神经基线结果。
 - **Adaptation lab**：在网页上运行多种子 GCN 与 CORAL-GCN 实验，查看迁移诊断、校准指标和可复现记录。
 - **Temporal lab**：在共享节点空间的合成时序域上运行严格因果的动态图链接预测分析，查看时间切分、边活动图、ROC-AUC/AP 与源域迁移差距。
 - **Neural temporal lab**：运行 Stage 5 的两层 snapshot Temporal GCN + 因果 pair-feature 融合；查看多种子 target-test ROC-AUC/AP、目标域监督参考和明确的负结果提示。
-- **Domain compatibility / Methodology**：检查两域任务是否兼容，阅读统计、偏移、评估协议与限制说明。
+- **Domain compatibility / Methodology**：检查两域任务是否兼容，阅读统计、偏移、评估协议与限制说明（中文界面提供完整中文方法论）。
+
+**为什么值得使用 / Star：**
+
+- **完整研究链路**：观察图域 → 受控偏移 → 源域基线 → GCN/CORAL-GCN → 因果时序 → 神经时序；
+- **泄漏隔离是一等设计约束**：目标域测试标签不参与拟合/选参；时序特征只看预测时间之前的历史；
+- **诚实的科研表达**：Stage 5 默认神经模型没有超过 Stage 4 基线，我们把这个负结果放在网页、方法论和文档里；
+- **网页优先 + 双语**：6 个页面、侧栏语言切换、`?lang=zh` 可收藏链接、直达实验链接、Windows 一键启动；
+- **CPU 离线可复现**：270 个离线测试通过、Ruff 检查、精确随机种子、配置与 JSON 记录；
+- **开源 MIT**：模块化代码与清晰扩展点，适合教学、实验原型与进一步研究。
 
 默认 Synthetic Source / Synthetic Target 数据对可完全离线使用。网页默认不依赖 CUDA 或 PyGDA；Stage 3 的 PyGDA / 外部适应算法适配器尚未集成，当前实现的是项目内置的两层 GCN 与 CORAL-GCN。Stage 4/5 使用独立的时间域数据对，不替代侧栏的静态节点分类数据集选择。Stage 5 默认合成切分上的神经源域迁移结果**没有超过 Stage 4 的 pair-logistic 基线**，页面和 README 都明确标为负结果。
 
 ![GraphShift-Lab 网页 Overview](docs/images/dashboard.png)
+
+## Stage 6：中英双语网页
+
+用侧栏顶部的 **Language / 语言** 选择器即可即时切换整个界面：导航、按钮、指标、表格列、
+图表坐标轴与悬停提示、callout、方法论和页脚都会切换。语言在同一会话的页面切换中保持，
+也可以用 URL 固定：
+
+```text
+http://127.0.0.1:8501/?lab=neural&lang=zh&seed=42
+```
+
+- `lang=zh` → 简体中文；
+- `lang=en` → English；
+- `seed=42` → 固定工作区随机种子；
+- 直达链接初次应用后，不会妨碍你后续在侧栏修改语言或种子。
+
+<p align="center">
+  <img src="docs/images/dashboard-zh.png" alt="中文 Overview：语言选择器与直达实验入口" width="48%" />
+  <img src="docs/images/neural-temporal-lab-zh.png" alt="中文 Neural temporal lab：指标与负结果提示" width="48%" />
+</p>
+
+更完整的英文介绍、徽章、亮点、Stage 对照表与精选结果见 [English README](README.md)；本页仍以中文网页操作流程为主。
 
 ## 快速开始（网页版）
 
@@ -203,7 +254,7 @@ Shift lab 的评估协议是“源域训练/源域验证选参，目标域验证
 
 ![Temporal lab：链接预测汇总表、模型选择记录与解释边界](docs/images/temporal-lab-results.png)
 
-默认配置（v0.5.0 下复跑一致）一次实际运行：
+默认配置（v0.6.0 下复跑一致）一次实际运行：
 
 | 预测器 | target-test ROC-AUC | target-test Average Precision |
 | --- | ---: | ---: |
@@ -331,7 +382,7 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 .\.venv\Scripts\python.exe -m pytest -m network -q
 ```
 
-更完整的阶段验证记录、环境版本与测试覆盖清单见 [English README](README.md)。GitHub Actions 配置位于 `.github/workflows/ci.yml`。当前仓库已建立并推送到私有 GitHub 仓库 `dezhi-research/GraphShift-Lab`；本地的 Pages 直达链接和 `Open-GraphShift-Lab.cmd` 不是公网托管，GitHub 托管的 Actions 运行结果不在此处声称已验证。
+更完整的阶段验证记录、环境版本与测试覆盖清单见 [English README](README.md)。最终离线测试 **270 passed, 3 skipped**，真实 Planetoid 测试 **3 passed**，Ruff 与格式检查通过。GitHub Actions 配置位于 `.github/workflows/ci.yml`；当前仓库已公开：`dezhi-research/GraphShift-Lab`。本地直达链接和 `Open-GraphShift-Lab.cmd` 仍依赖本机 `.venv` 与本地 Streamlit 服务，不是公网托管；GitHub 托管的 Actions 结果不在此处声称已验证。
 
 ## 当前范围与限制
 
@@ -340,6 +391,7 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 - **Stage 3**：内置 Source-only GCN、CORAL-GCN、多种子评估、ECE/Brier 校准、描述性迁移诊断和 Adaptation lab。
 - **Stage 4**：共享节点合成时序域、严格时间划分、因果 pair features、时序链接预测基线/迁移模型/目标域监督参考、Temporal lab、JSON 记录。
 - **Stage 5**：snapshot Temporal GCN（两层 GCNConv + 因果 pair-feature 融合 MLP 解码器）、多种子固定预算训练、目标域监督神经参考、Neural temporal lab、明确的默认负结果、直达链接与一键启动。
+- **Stage 6**：English / 简体中文全网页切换、`&lang=zh` URL 固定、中文图表/方法论、宣传型双语文档、仓库公开。
 - **Planned**：PyGDA / 外部适应算法适配器、TGN/TGAT 类时序记忆网络、真实事件流验证、公网托管、更丰富的迁移诊断与显著性分析。
 - 迁移诊断只是固定 margin 的配对均值差分类，不是显著性或因果结论。
 - 当前 CORAL-GCN 只做二阶特征协方差对齐；没有领域判别器、伪标签、目标域监督微调或其他适应策略。
@@ -349,7 +401,7 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 - Stage 5 默认 seed 42 的神经源域迁移 target-test ROC-AUC 为 0.4996 ± 0.0101，低于 Stage 4 的 0.6862；这是该小型合成设置下的负结果，不是对神经模型的普遍结论。
 - 直达链接与一键启动只适用于本地 `.venv` + 本地 Streamlit 服务；公网 URL 需要额外托管配置，当前未实现。
 - 合成图最多 1,500 个节点；受控偏移与合成结果不代表真实世界分布偏移。
-- 仅内置英文界面文案目录；本中文文档是使用说明，Streamlit 界面本身仍以英文为主。
+- 网页支持 English / 简体中文；原始 JSON 字段、代码标识符、schema ID 与部分技术键名仍保留英文形式，新增文案如未同步更新双语目录/测试可能出现翻译漂移。
 - GPU 路径未实现；所有网页实验在 CPU 上运行。
 
 ## 许可证
