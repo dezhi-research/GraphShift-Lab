@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "graphshift-lab"
-version = "0.4.0"
+version = "0.5.0"
 description = "An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"

@@ -31,6 +31,7 @@ from graphshift.data import (
 )
 from graphshift.data.catalog import get_spec, list_specs
 from graphshift.i18n import translate as _
+from graphshift.links import LAB_LINKS
 from graphshift.seeding import MAX_SEED
 from graphshift.visualization.plotting import (
     GRAPH_CONFIG,
@@ -618,6 +619,30 @@ def render_back_link() -> None:
     """Render a stable link back to the overview from secondary pages."""
 
     st.page_link("pages/0_Overview.py", label=_("page.back"), icon=":material/arrow_back:")
+
+
+def render_quick_launch() -> None:
+    """Render one-click lab entries and bookmarkable direct-link hints."""
+
+    st.markdown(
+        '<div class="gs-section-eyebrow">DIRECT ACCESS</div>',
+        unsafe_allow_html=True,
+    )
+    columns = st.columns(len(LAB_LINKS), gap="small")
+    for column, link in zip(columns, LAB_LINKS, strict=True):
+        with column:
+            st.page_link(
+                link.page,
+                label=link.title,
+                icon=link.icon,
+                help=link.description,
+            )
+    st.caption(
+        "Bookmark a lab directly: `/?lab=shift`, `/?lab=adaptation`, "
+        "`/?lab=temporal`, `/?lab=neural`. Add `&seed=42` to pin the workspace seed. "
+        "Windows users can double-click `Open-GraphShift-Lab.cmd` to start and open the "
+        "Neural temporal lab in one step."
+    )
 
 
 def render_compatibility_checks(report: CompatibilityReport) -> None:

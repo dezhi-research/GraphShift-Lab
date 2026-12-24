@@ -5,7 +5,26 @@ from __future__ import annotations
 import streamlit as st
 
 from graphshift.config import load_config
+from graphshift.seeding import validate_seed
 from graphshift.ui import ROOT, configure_page, render_sidebar
+
+
+def _apply_query_seed() -> None:
+    """Apply a bookmarkable ``?seed=`` once without overriding later sidebar edits."""
+
+    raw = st.query_params.get("seed")
+    if isinstance(raw, list):
+        raw = raw[0] if raw else None
+    if not isinstance(raw, str):
+        return
+    try:
+        seed = validate_seed(int(raw))
+    except (TypeError, ValueError):
+        return
+    if st.session_state.get("_gs_query_seed") == raw:
+        return
+    st.session_state["_gs_query_seed"] = raw
+    st.session_state["gs_seed"] = seed
 
 
 def main() -> None:
@@ -13,6 +32,7 @@ def main() -> None:
 
     configure_page()
     config = load_config(ROOT / "configs" / "stage1.json")
+    _apply_query_seed()
     # Shared widgets live in the entrypoint so their state survives page switches.
     render_sidebar(config)
     navigation = st.navigation(
@@ -38,6 +58,11 @@ def main() -> None:
                     "pages/5_Temporal_Lab.py",
                     title="Temporal lab",
                     icon=":material/timeline:",
+                ),
+                st.Page(
+                    "pages/6_Neural_Temporal_Lab.py",
+                    title="Neural temporal lab",
+                    icon=":material/hub:",
                 ),
             ],
             "Reference": [

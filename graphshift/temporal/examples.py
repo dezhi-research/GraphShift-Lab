@@ -32,6 +32,7 @@ class TemporalExamples:
     labels: torch.Tensor
     features: np.ndarray
     time_steps: tuple[int, ...]
+    row_timesteps: torch.Tensor
 
     @property
     def num_positives(self) -> int:
@@ -170,6 +171,7 @@ def build_temporal_examples(
     all_codes = all_pairs[:, 0] * graph.spec.num_nodes + all_pairs[:, 1]
     pair_parts: list[torch.Tensor] = []
     label_parts: list[torch.Tensor] = []
+    row_time_parts: list[torch.Tensor] = []
     feature_parts: list[np.ndarray] = []
     used_steps: list[int] = []
 
@@ -212,6 +214,7 @@ def build_temporal_examples(
         )
         pair_parts.append(step_pairs)
         label_parts.append(step_labels)
+        row_time_parts.append(torch.full((step_labels.numel(),), timestep, dtype=torch.long))
         feature_parts.append(step_features)
         used_steps.append(timestep)
 
@@ -220,4 +223,5 @@ def build_temporal_examples(
         labels=torch.cat(label_parts, dim=0).contiguous(),
         features=np.concatenate(feature_parts, axis=0),
         time_steps=tuple(used_steps),
+        row_timesteps=torch.cat(row_time_parts, dim=0).contiguous(),
     )

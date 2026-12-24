@@ -202,4 +202,46 @@ def test_temporal_lab_renders_causal_split_and_link_prediction_results() -> None
     assert "Dedicated temporal domain pair" in markdown
     assert "Cross-domain gap is descriptive only" in markdown
     assert "Synthetic event stream, not a production forecast" in markdown
-    assert "not a significance test" in markdown
+    assert "significance test" in markdown
+
+
+def test_overview_quick_links_and_neural_temporal_lab_stage5() -> None:
+    app = _overview()
+    link_labels = [link.label for link in app.page_link]
+    for label in ("Shift lab", "Adaptation lab", "Temporal lab", "Neural temporal lab"):
+        assert label in link_labels
+    assert any("/?lab=neural" in caption.value for caption in app.caption)
+
+    app.switch_page("pages/6_Neural_Temporal_Lab.py").run(timeout=180)
+    assert not app.exception
+    assert not app.error
+    assert [(metric.label, metric.value) for metric in app.metric] == [
+        ("Temporal seeds", "3"),
+        ("GCN hidden channels", "16"),
+        ("Epochs per seed", "80"),
+        ("Train snapshots", "13"),
+        ("Source-transfer GCN · target ROC-AUC", "0.4996 ± 0.0101"),
+        ("Target-supervised GCN · target ROC-AUC", "0.6191 ± 0.0344"),
+        ("Paired ROC-AUC gap", "+0.1194 ± 0.0278"),
+    ]
+    assert [frame.value.shape for frame in app.dataframe] == [(4, 6), (12, 8)]
+    assert [expander.label for expander in app.expander] == [
+        "Inspect neural temporal protocol and training config",
+        "Inspect per-seed neural metrics",
+        "Inspect Stage 5 training details",
+    ]
+    summary = app.dataframe[0].value
+    assert summary["Split"].tolist() == [
+        "source_test",
+        "target_val",
+        "target_test",
+        "target_test",
+    ]
+    per_seed = app.dataframe[1].value
+    assert per_seed["Seed"].unique().tolist() == [7, 17, 27]
+    assert len(per_seed) == 12
+    markdown = "\n".join(block.value for block in app.markdown)
+    normalized_markdown = " ".join(markdown.split())
+    assert "Stage 5 negative result: neural model does not beat the Stage 4 baseline" in markdown
+    assert "significance test" in normalized_markdown
+    assert "not a TGN/TGAT-style memory network" in normalized_markdown

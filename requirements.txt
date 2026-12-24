@@ -1,4 +1,4 @@
-# Direct runtime dependencies pinned to the versions exercised for Stages 1–2.
+# Direct runtime dependencies pinned to the versions exercised for Stages 1–5.
 # Install with:
 #   python -m pip install -r requirements.txt
 #   python -m pip install -e . --no-deps

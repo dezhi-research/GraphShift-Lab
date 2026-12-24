@@ -14,13 +14,18 @@ protocol. **Stage 3** adds a graph-aware GCN baseline, unsupervised CORAL-GCN
 adaptation, multi-seed evaluation, ECE/Brier calibration, and descriptive
 transfer diagnostics in the web-first Adaptation lab. **Stage 4** adds a
 causally split cross-domain dynamic link-prediction study and Temporal lab.
+**Stage 5** adds a neural snapshot Temporal GCN, Neural temporal lab, and
+direct lab links / one-click web launch.
 
 The default workspace uses seeded synthetic source and target graphs, so every
 implemented feature works without a network connection or a PyGDA installation.
 Stage 3 reports descriptive multi-seed diagnostics for controlled simulations
 only; it does not claim that domain adaptation works in general. PyGDA and
 external adaptation adapters are not integrated. Stage 4 is a synthetic
-shared-node temporal analysis, not a production forecasting claim.
+shared-node temporal analysis, and Stage 5 is a small synthetic neural temporal
+study, not a production forecasting claim. On the default Stage 5 split the
+neural source-transfer model does not beat the Stage 4 engineered-feature
+baseline; this negative result is reported explicitly.
 
 ![GraphShift-Lab overview](docs/images/dashboard.png)
 
@@ -55,9 +60,13 @@ available in [README.zh-CN.md](README.zh-CN.md).*
 | Synthetic temporal domains | Implemented | Seeded shared-node source/target streams with periodic activity shift, feature noise and offset |
 | Causal link-prediction study | Implemented | Chronological train/val/test steps, causal pair features, seeded negatives, temporal pair-logistic transfer model, target-supervised reference, ROC-AUC/AP metrics |
 | Interactive Temporal lab | Implemented | View temporal domains, chronological split, edge-activity chart, link-prediction metrics, selection records, and protocol limits |
+| Snapshot Temporal GCN | Implemented | Two-layer GCNConv encoder with learned symmetric pair decoder fusing causal pair features; seed-isolated CPU training |
+| Neural temporal link-prediction study | Implemented | Fixed-epoch source-transfer and target-supervised neural reference, per-seed metrics, mean ± sample std aggregates, descriptive paired ROC-AUC gap |
+| Interactive Neural temporal lab | Implemented | Stage 5 metrics, per-seed table, protocol/config, and explicit negative-result interpretation |
+| Direct lab links / one-click launcher | Implemented | Bookmarkable `/?lab=...&seed=...` URLs, Overview quick links, Windows `Open-GraphShift-Lab.cmd` |
 | English UI and i18n hook | Implemented | English is bundled; static labels use a translation catalog with English fallback |
 | PyGDA / external adaptation adapters | **Planned** | Not integrated; Stage 3 implements only the in-house GCN and CORAL-GCN |
-| Neural temporal graph networks | **Planned** | Stage 4 uses hand-crafted causal pair features and a linear temporal logistic model |
+| TGN / TGAT-style temporal memory networks | **Planned** | Stage 5 adds only a fixed-budget snapshot Temporal GCN with pair-feature fusion |
 | Real-world event-stream validation | **Planned** | No real timestamped event dataset or production forecasting claim |
 
 “Compatible” means the two dataset contracts define the same
@@ -68,14 +77,17 @@ experiment, not sufficient for positive transfer.
 
 ```text
 GraphShift-Lab/
-├── app.py                              # Streamlit entrypoint, shared sidebar, page navigation
+├── app.py                              # Streamlit entrypoint, shared sidebar, page navigation, ?seed handling
+├── Open-GraphShift-Lab.cmd             # One-click Windows launcher (defaults to ?lab=neural)
+├── scripts/open_lab.ps1                # Starts server if needed, waits for health, opens direct lab URL
 ├── pages/
 │   ├── 0_Overview.py                   # Stage 1 source/target observational dashboard
 │   ├── 1_Domain_Compatibility.py       # Contract and compatibility details
 │   ├── 2_Methodology.py                # Counts, shifts, adaptation protocol, diagnostics, limitations
 │   ├── 3_Shift_Lab.py                  # Stage 2 controlled-shift and baseline laboratory
 │   ├── 4_Adaptation_Lab.py             # Stage 3 GCN / CORAL-GCN adaptation laboratory
-│   └── 5_Temporal_Lab.py               # Stage 4 dynamic link-prediction laboratory
+│   ├── 5_Temporal_Lab.py               # Stage 4 dynamic link-prediction laboratory
+│   └── 6_Neural_Temporal_Lab.py        # Stage 5 neural Temporal GCN laboratory
 ├── graphshift/
 │   ├── data/
 │   │   ├── catalog.py                  # Dataset contracts and semantic schemas
@@ -103,30 +115,35 @@ GraphShift-Lab/
 │   │   ├── splits.py                   # Strict chronological split and causal-history rules
 │   │   ├── examples.py                 # Causal pair features and seeded negative sampling
 │   │   ├── models.py                   # Feature-similarity and temporal pair-logistic predictors
-│   │   └── study.py                    # Stage 4 study protocol, metrics, transfer gap, JSON record
+│   │   ├── study.py                    # Stage 4 study protocol, metrics, transfer gap, JSON record
+│   │   ├── neural.py                   # Stage 5 snapshot GCN, causal adjacency, training/prediction
+│   │   └── neural_study.py             # Stage 5 seeds, aggregates, neural gap, JSON record
 │   ├── graph_ops.py                    # Directed/undirected, loop, duplicate semantics
 │   ├── config.py                       # Typed workspace configuration
 │   ├── audit.py                        # Stage 1 descriptive audit record
 │   ├── i18n.py                         # English-first message catalog hook
+│   ├── links.py                        # Direct lab link keys, pages, URL helpers
 │   ├── seeding.py                      # Shared bounded seed validation
 │   ├── ui.py                           # Streamlit-only presentation helpers
-│   ├── diagnosis/                      # Planned transfer-diagnosis extension point
-│   └── temporal/                       # Planned temporal extension point
+│   └── diagnosis/                      # Planned transfer-diagnosis extension point
 ├── configs/
 │   ├── stage1.json                     # Default workspace configuration
 │   ├── stage2_shift.json               # Default controlled target-shift recipe
 │   ├── stage3.json                     # GCN/CORAL-GCN training budget, seeds, calibration/diagnosis config
-│   └── stage4.json                     # Temporal split, negative sampling, pair-model settings
+│   ├── stage4.json                     # Temporal split, negative sampling, pair-model settings
+│   └── stage5.json                     # Neural GCN budget, seeds, temporal split/sampling settings
 ├── experiments/
 │   ├── run_stage1_audit.py             # Stage 1 descriptive audit CLI
 │   ├── run_stage2_benchmark.py         # Stage 2 controlled-shift benchmark CLI
 │   ├── run_stage3_adaptation.py        # Stage 3 multi-seed GCN/CORAL-GCN diagnostic CLI
-│   └── run_stage4_temporal.py          # Stage 4 cross-domain dynamic link-prediction CLI
+│   ├── run_stage4_temporal.py          # Stage 4 cross-domain dynamic link-prediction CLI
+│   └── run_stage5_neural.py            # Stage 5 neural temporal link-prediction CLI
 ├── examples/
 │   ├── quickstart.py                   # Offline Stage 1 library example
 │   ├── stage2_shift_demo.py            # Offline Stage 2 shift + evaluation example
 │   ├── stage3_adaptation_demo.py       # Offline Stage 3 multi-seed adaptation example
-│   └── stage4_temporal_demo.py         # Offline Stage 4 temporal study example
+│   ├── stage4_temporal_demo.py         # Offline Stage 4 temporal study example
+│   └── stage5_neural_demo.py           # Offline Stage 5 neural temporal study example
 ├── tests/                              # Pytest suite
 ├── docs/architecture.md                # Data flow, invariants, extension points
 ├── docs/images/                        # Screenshots captured from the running app
@@ -198,6 +215,39 @@ streamlit run app.py
 Open the URL printed by Streamlit (by default `http://localhost:8501`). Launch
 from the repository root so relative paths in `configs/stage1.json` resolve.
 
+### Open a lab directly (bookmarkable links)
+
+The Overview now starts with a **DIRECT ACCESS** row of one-click lab links, and
+every lab has a bookmarkable root URL with a `lab` query parameter:
+
+| Direct URL | Opens |
+| --- | --- |
+| `http://127.0.0.1:8501/?lab=shift` | Shift lab |
+| `http://127.0.0.1:8501/?lab=adaptation` | Adaptation lab |
+| `http://127.0.0.1:8501/?lab=temporal` | Temporal lab |
+| `http://127.0.0.1:8501/?lab=neural` | Neural temporal lab (Stage 5) |
+
+Add `&seed=42` to pin the workspace seed, for example
+`http://127.0.0.1:8501/?lab=neural&seed=42`. The seed is applied once on the
+first request, so later sidebar edits still work. Direct routes are convenience
+redirects; they do not change any evaluation or leakage rule.
+
+On Windows, double-click the repository's **`Open-GraphShift-Lab.cmd`** to
+start Streamlit if it is not already running, wait for the health endpoint,
+and open the Neural temporal lab in your default browser. To choose another
+lab from a terminal:
+
+```powershell
+.\Open-GraphShift-Lab.cmd temporal
+.\Open-GraphShift-Lab.cmd adaptation
+.\Open-GraphShift-Lab.cmd neural
+```
+
+The launcher only uses the local virtual environment and a hidden Streamlit
+process; edit `scripts/open_lab.ps1` if you need another port. These links are
+local to a running server; a public hosted URL would require a hosting account
+and is not claimed here.
+
 What to try:
 
 1. Keep **Synthetic Source** and **Synthetic Target** selected. Both are
@@ -235,6 +285,9 @@ What to try:
    metrics for feature similarity, source-trained temporal logistic transfer,
    and the target-supervised reference, plus causal-pair-feature and selection
    expanders.
+10. Open **Neural temporal lab** (or use `?lab=neural`) to run the Stage 5
+    snapshot Temporal GCN. Inspect the negative-result callout, mean ± std
+    target-test ROC-AUC, per-seed table, protocol/config expanders, and limits.
 
 ![Side-by-side source and target graph views with full-graph distributions](docs/images/graph-structure.png)
 
@@ -465,6 +518,64 @@ iterations. The library exposes temporal graph contracts, synthetic generation,
 chronological splits, causal pair features, seeded examples, and the complete
 study/report from `graphshift.temporal`.
 
+## Neural temporal link prediction (Stage 5)
+
+Stage 5 adds the **Neural temporal lab**. It uses the same dedicated synthetic
+shared-node temporal pair and strict chronological split as Stage 4, but adds
+two neural models: a source-transfer Temporal GCN and a target-supervised
+Temporal GCN reference. The target reference trains on target train links and is
+**not an unsupervised adaptation method**.
+
+Architecture and protocol:
+
+- **Causal snapshot encoder:** for each prediction time `t`, build a bidirectional
+  history adjacency from only edges with timestamp `< t`; encode all nodes with
+  two `GCNConv` layers (`ReLU`, dropout).
+- **Pair decoder:** concatenate elementwise product, absolute difference, and
+  sum of the two endpoint embeddings, plus the seven standardized Stage 4
+  causal pair features, then apply an MLP to produce a link logit.
+- **Fixed budget, seeds 7/17/27:** 80 epochs, hidden size 16, learning rate 0.01,
+  weight decay 0.0005, dropout 0.2, Adam/BCEWithLogits on CPU. Every seed uses
+  the final epoch; no validation-based early stopping or checkpoint selection.
+- **Target-test isolation:** all source and target models for all seeds are
+  fitted before target-test examples are constructed and scored. The target
+  train split, negatives, pair feature normalization and history rule remain
+  causal exactly as in Stage 4.
+- **Aggregation:** ROC-AUC, average precision, accuracy at 0.5, and F1 at 0.5;
+  mean ± sample standard deviation across seeds. The paired gap is per-seed
+  target-reference minus per-seed source-transfer target-test ROC-AUC.
+
+Default local run (`configs/stage5.json`, seed 42):
+
+| Neural predictor | Target-test ROC-AUC | Target-test AP |
+| --- | ---: | ---: |
+| Temporal GCN · source transfer | 0.4996 ± 0.0101 | 0.5891 ± 0.0209 |
+| Temporal GCN · target-supervised reference | 0.6191 ± 0.0344 | 0.6729 ± 0.0426 |
+
+Paired target-test ROC-AUC gap: `+0.1194 ± 0.0278`.
+
+**Negative result, reported explicitly:** on the default split the Stage 4
+source-transfer pair-logistic baseline achieved target-test ROC-AUC `0.6862`,
+whereas the Stage 5 neural source-transfer model is `0.4996 ± 0.0101`. The
+Temporal GCN with pair-feature fusion does **not** improve over the
+engineered-feature linear baseline on this small synthetic setup. This is a
+useful negative result for this setup, not evidence against neural temporal
+models in general. Stage 5 is a snapshot GCN, not TGN/TGAT-style temporal
+memory; no production forecasting claim is made.
+
+![Neural temporal lab: Stage 5 Temporal GCN setup, metrics, and negative-result callout](docs/images/neural-temporal-lab.png)
+
+![Neural temporal lab: per-seed neural metrics and interpretation boundary](docs/images/neural-temporal-lab-results.png)
+
+Direct access: `/?lab=neural` opens this lab; add `&seed=42` to pin the
+workspace seed. Use `Open-GraphShift-Lab.cmd` for a one-click local launch.
+
+`configs/stage5.json` stores generator seed, chronological split, negative
+sampling, neural seeds, hidden channels, epochs, learning rate, weight decay,
+and dropout. The neural study is exposed through `graphshift.temporal` classes
+`TemporalGCNLinkModel`, `Stage5Config`, `run_stage5_study`, and
+`build_stage5_record`.
+
 ## Reproducible CLI records
 
 ### Stage 1 descriptive audit
@@ -549,6 +660,19 @@ per-predictor metrics and selection records, and the descriptive ROC-AUC gap.
 `--seed` overrides the temporal generator seed. A default local run reproduced
 the measured values in the table above.
 
+### Stage 5 neural temporal study
+
+```bash
+python experiments/run_stage5_neural.py \
+  --config configs/stage5.json \
+  --output experiments/results/stage5-neural.json
+```
+
+The Stage 5 record contains temporal domain specs/summaries, chronological split
+steps, neural configuration/seeds, per-seed final losses, per-split metrics,
+mean ± sample std aggregates, protocol text, and the paired neural gap. `--seed`
+overrides the generator seed. All Stage 5 models run on CPU.
+
 ## Configuration
 
 `configs/stage1.json` contains:
@@ -580,6 +704,13 @@ training values, and negative margins are rejected.
 `[0.01, 0.1, 1.0, 10.0]`, and `max_iter=2000`. Invalid split orders, negative
 seeds/ratios, non-positive decay, malformed JSON, and unknown fields are
 rejected.
+
+`configs/stage5.json` controls the neural study: generator/split/sampling fields
+match Stage 4, with `seeds=[7,17,27]`, `hidden_channels=16`, `epochs=80`,
+`learning_rate=0.01`, `weight_decay=0.0005`, and `dropout=0.2`. Invalid seeds,
+split ordering, negative sampling settings, malformed JSON, and unknown fields
+are rejected. The pair-feature fusion decoder always uses the seven causal pair
+features described above.
 
 ## Graph and shift semantics
 
@@ -629,6 +760,13 @@ rejected.
 - The target-supervised temporal reference is an upper-bound reference, not an
   adaptation method. The cross-domain ROC-AUC gap is descriptive, not a
   significance test or forecasting claim.
+- Stage 5 neural snapshots use only edges with timestamp strictly earlier than
+  the predicted time; all neural models for all seeds are fitted before
+  target-test examples are constructed. Fixed-epoch final weights are used with
+  no validation-based checkpoint selection.
+- The Stage 5 default neural source-transfer model underperforms the Stage 4
+  pair-logistic baseline on target-test ROC-AUC. This is a small synthetic
+  negative result, not evidence against neural temporal models in general.
 - Schema compatibility is necessary but not sufficient for positive transfer.
 - Shift recipes are controlled interventions on synthetic/selected domains, not
   causal models of real-world distribution shift. Shared synthetic latent
@@ -663,7 +801,11 @@ reference pages, Shift lab, Adaptation lab, and Temporal lab. Stage 4 tests cove
 temporal graph validation, shared-node synthetic generation, chronological
 splits, causal pair features (future-edge perturbation invariance), seeded
 negative sampling, temporal pair-logistic selection, link-prediction metrics,
-target-test isolation, and JSON record assembly.
+target-test isolation, and JSON record assembly. Stage 5 tests cover causal
+history adjacency, snapshot Temporal GCN shapes/training/prediction, RNG
+restoration, seed reproducibility, mean ± sample std aggregation, neural
+target-test isolation, config validation, JSON record assembly, direct-link
+mapping, and Streamlit `AppTest` coverage of the Neural temporal lab.
 
 Live Planetoid tests are opt-in because they download real data:
 
@@ -682,14 +824,14 @@ GitHub Actions (`.github/workflows/ci.yml`) runs Ruff lint/format checks and
 the offline Pytest suite on Python 3.11 with CPU PyTorch. It does not run the
 network-marked tests.
 
-### Stage 3 verification record
+### Stage 5 verification record
 
 Verified before delivery on Windows 10 with Python 3.11.18, CPU-only PyTorch
 2.7.1, and the pinned direct dependencies:
 
 - `ruff check .` — all checks passed.
 - `ruff format --check .` — all project files formatted.
-- `pytest -q` — **249 passed, 3 skipped**; the skips are the opt-in live
+- `pytest -q` — **262 passed, 3 skipped**; the skips are the opt-in live
   Planetoid tests.
 - Live adapter tests — **3 passed** for real Cora, CiteSeer, and PubMed raw
   files staged from the official Planetoid mirror and processed by PyG.
@@ -697,9 +839,12 @@ Verified before delivery on Windows 10 with Python 3.11.18, CPU-only PyTorch
   diagnostic record and printed the measured default-run scores shown above.
 - `python experiments/run_stage4_temporal.py ...` — wrote the actual Stage 4
   temporal record and printed the measured target-test link-prediction metrics.
+- `python experiments/run_stage5_neural.py ...` — wrote the actual Stage 5
+  neural record and printed the measured mean ± sample std target-test metrics.
 - `streamlit run app.py` — served successfully; headless Chrome checks
   exercised Overview, Shift lab, Adaptation lab, the Adaptation form submit,
-  Temporal lab, inspection expanders, results tables, navigation/state retention,
+  Temporal lab, Neural temporal lab, direct `/?lab=...&seed=...` links, quick
+  launch row, inspection expanders, results tables, navigation/state retention,
   and the incompatible-pair guard.
 - `pip check` — no broken requirements.
 
@@ -715,10 +860,12 @@ claim.
 | **Stage 2** | **Implemented in this repository** | Typed controlled-shift recipes and provenance, Majority/logistic non-neural baselines, leakage-separated source-only evaluation, interactive Shift lab, Stage 2 benchmark record |
 | **Stage 3** | **Implemented in this repository** | In-house two-layer GCN and CORAL-GCN, multi-seed CPU study, ECE/Brier calibration, fixed-margin paired transfer diagnosis, interactive Adaptation lab |
 | **Stage 4** | **Implemented in this repository** | Shared-node synthetic temporal domains, strict chronological causal splits, temporal pair features and negative sampling, source-transfer temporal logistic and target-supervised reference, Temporal lab and JSON record |
+| **Stage 5** | **Implemented in this repository** | Causal snapshot Temporal GCN with pair-feature fusion, fixed-budget seeds, source-transfer + target-supervised neural reference, mean ± std aggregates, Neural temporal lab, negative-result record |
 
-PyGDA or external adaptation adapters, neural temporal graph networks,
-real-world event-stream validation, and statistical significance testing of
-transfer remain **Planned** and are not implemented.
+PyGDA or external adaptation adapters, TGN/TGAT-style temporal memory networks,
+real-world event-stream validation, public hosting, and statistical significance
+testing of transfer remain **Planned** and are not implemented. Direct links
+work against a locally running server; no public URL is claimed.
 
 ## Known limitations
 
@@ -735,10 +882,19 @@ transfer remain **Planned** and are not implemented.
 - Stage 4 temporal analysis is limited to synthetic shared-node, undirected event
   streams with static node features, 24 aligned time steps, one negative per
   positive, hand-crafted causal pair features, and linear predictors. Neural
-  temporal graph networks and real timestamped event logs are not covered.
+  temporal graph networks beyond the Stage 5 snapshot GCN and real timestamped
+  event logs are not covered.
 - The target-supervised temporal reference is not an adaptation method; the
   source-transfer vs reference ROC-AUC gap is one descriptive sample, not a
   significance test or forecasting result.
+- Stage 5 uses a small fixed CPU training budget and a two-layer snapshot
+  Temporal GCN with hand-crafted pair features, not a TGN/TGAT-style temporal
+  memory network. On the default split its source-transfer target-test ROC-AUC
+  (0.4996 ± 0.0101) underperforms the Stage 4 pair-logistic baseline (0.6862);
+  this is a small synthetic negative result, not a general neural limitation.
+- The one-click launcher and direct links require the local `.venv` and a
+  running local Streamlit server. They are not a public hosted deployment;
+  setting up a hosted URL needs an external hosting account/configuration.
 - The synthetic generator supports simple graphs with at most 1,500 nodes and
   enumerates candidate node pairs in memory. Edge/label operators reject
   impossible requests (e.g. adding more non-edges than exist) with descriptive
@@ -762,8 +918,9 @@ transfer remain **Planned** and are not implemented.
 Contributions are welcome through focused issues or pull requests:
 
 1. Open an issue describing the scientific or usability problem before a large
-   change. Keep Stage 3 claims proportional: fixed-margin diagnostics and
-   controlled-simulation scores are not evidence of general adaptation success.
+   change. Keep Stage 5 claims proportional: fixed-margin diagnostics,
+   controlled-simulation scores, and the neural negative result are not evidence
+   of general adaptation or forecasting success.
 2. Branch from the main line, keep changes small and typed, and preserve the
    separation between data, simulation, evaluation, visualization, and UI.
 3. Add deterministic tests for new behavior, including invalid-input and

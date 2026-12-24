@@ -54,12 +54,22 @@ def main() -> None:
             temporal pair-logistic transfer model, and a target-supervised reference.
           </p>
           <p>
+            Stage 5 adds a neural temporal link-prediction laboratory. A two-layer
+            snapshot Temporal GCN encodes each causal history snapshot, fuses the seven
+            Stage 4 causal pair features in a learned symmetric pair decoder, and is
+            trained for every configured seed on CPU with a fixed epoch budget. Source
+            transfer and a target-supervised reference are reported as means ± sample
+            standard deviations. On the default synthetic split the neural source-transfer
+            model does not beat the Stage 4 pair-logistic baseline; this negative result
+            is shown explicitly.
+          </p>
+          <p>
             <strong>Not implemented:</strong> PyGDA or external adaptation-library
-            adapters, neural temporal graph networks, real-world event-stream validation,
-            and causal claims about transfer. The <code>diagnosis</code> namespace for
-            richer future diagnostics remains a documented extension point. Stage 3–4
-            report descriptive diagnostics for controlled simulations, not proof of
-            general adaptation or forecasting success.
+            adapters, TGN/TGAT-style temporal memory networks, real-world event-stream
+            validation, and causal claims about transfer. The <code>diagnosis</code>
+            namespace for richer future diagnostics remains a documented extension
+            point. Stage 3–5 report descriptive diagnostics for controlled simulations,
+            not proof of general adaptation, neural superiority, or forecasting success.
           </p>
 
           <h3>2. Graph and label contract</h3>
@@ -235,7 +245,38 @@ def main() -> None:
             causal effect, or forecast of real temporal streams.
           </p>
 
-          <h3>8. Reproducibility and tracking</h3>
+          <h3>8. Neural temporal link prediction</h3>
+          <p>
+            Stage 5 builds one undirected history adjacency for each prediction time
+            <code>t</code> using only edges with timestamp strictly less than
+            <code>t</code>. A two-layer <code>GCNConv</code> encoder produces node
+            embeddings; the symmetric decoder concatenates elementwise product, absolute
+            difference, and sum of the two endpoint embeddings with the seven causal pair
+            features (standardized using training rows only) and applies an MLP to produce
+            link logits. The model is a snapshot Temporal GCN, not a TGN/TGAT-style memory
+            network.
+          </p>
+          <p>
+            Each seed is isolated and trained with Adam/BCEWithLogits for a fixed epoch
+            budget (default 80 epochs, hidden size 16, dropout 0.2, learning rate 0.01,
+            weight decay 0.0005, seeds 7/17/27). The final epoch is always used: there is
+            no validation early stopping or checkpoint selection. Source transfer fits
+            only on source train snapshots; the target-supervised reference fits only on
+            target train snapshots. Target-test examples are constructed and scored only
+            after every model for every seed has been fitted. Validation and test splits
+            are report-only.
+          </p>
+          <p>
+            Metrics are ROC-AUC, average precision, accuracy at 0.5, and F1 at 0.5.
+            Aggregates are mean ± sample standard deviation across seeds; the paired gap
+            is per-seed target-supervised reference ROC-AUC minus source-transfer ROC-AUC.
+            The default seed-42 run gives neural source-transfer target-test ROC-AUC
+            0.4996 ± 0.0101, below the Stage 4 pair-logistic source-transfer value 0.6862.
+            This is a descriptive negative result, not a significance test or evidence
+            against neural methods in general.
+          </p>
+
+          <h3>9. Reproducibility and tracking</h3>
           <p>
             All random processes take an explicit bounded seed. Synthetic graph generation
             and shifts use local generators and do not advance global random state. The
@@ -255,10 +296,15 @@ def main() -> None:
             calibration, paired deltas, and transfer diagnosis. All neural experiments
             run on CPU only; GPU placement is not claimed. The Stage 4 CLI adds temporal
             graph specifications, seeds, split steps, per-predictor link-prediction
-            metrics, selection records, and the descriptive transfer gap.
+            metrics, selection records, and the descriptive transfer gap. The Stage 5
+            CLI records neural configs, seeds, per-seed final losses and metrics,
+            mean/std aggregates, and the paired neural gap. Direct lab URLs
+            (<code>/?lab=shift</code>, <code>/?lab=adaptation</code>,
+            <code>/?lab=temporal</code>, <code>/?lab=neural</code>) and the one-click
+            launcher are convenience routes only; they do not change evaluation rules.
           </p>
 
-          <h3>9. Research guardrails</h3>
+          <h3>10. Research guardrails</h3>
           <ul>
             <li>No fabricated metrics, experiment tables, benchmark claims, or citations.</li>
             <li>Target test labels never enter baseline/GCN/CORAL fitting or hyperparameter selection; target validation is never used for model selection in this release.</li>
@@ -267,13 +313,16 @@ def main() -> None:
             <li>Positive/negative transfer labels follow a fixed paired mean-delta margin and are post-hoc descriptions, not p-values or significance tests.</li>
             <li>Temporal pair features use no edges at or after the predicted time; target-test edges are read only after fitting and model selection. Negative sampling uses per-time local seeds.</li>
             <li>The target-supervised temporal reference is not an adaptation method, and the cross-domain ROC-AUC gap is not a general transferability or forecasting claim.</li>
+            <li>Stage 5 neural snapshots use only edges before the predicted time; target-test edges are read after all neural fits. Fixed-epoch final weights are used without validation-based checkpoint selection.</li>
+            <li>The Stage 5 neural result is a small synthetic negative result, not evidence that neural temporal models are unnecessary or generally inferior.</li>
             <li>Visualizations and synthetic presets support exploration; they are not a substitute for a pre-registered evaluation on held-out real target data in a future stage.</li>
           </ul>
 
-          <h3>10. Known limitations</h3>
+          <h3>11. Known limitations</h3>
           <ul>
-            <li>Stage 3 integrates only an in-house two-layer GCN and CORAL-GCN; Stage 4 uses hand-crafted causal pair features and a linear temporal logistic classifier. PyGDA/external adapters and neural temporal graph networks are not integrated.</li>
+            <li>Stage 3 integrates only an in-house two-layer GCN and CORAL-GCN; Stage 4 uses hand-crafted causal pair features and a linear temporal logistic classifier; Stage 5 adds only a two-layer snapshot Temporal GCN with pair-feature fusion. PyGDA/external adapters and TGN/TGAT-style temporal memory networks are not integrated.</li>
             <li>Temporal data are synthetic shared-node undirected event streams with static node features; real event logs, directed temporal edges, and production forecasting are not covered.</li>
+            <li>On the default synthetic seed-42 split, the Stage 5 neural source-transfer model (target-test ROC-AUC 0.4996 ± 0.0101) underperforms the Stage 4 pair-logistic baseline (0.6862). The fixed neural budget is small and was not tuned on target test; no general neural conclusion is claimed.</li>
             <li>Stage 2 Majority and logistic baselines use node features only; Stage 3 GCN/CORAL-GCN use the graph edges but require undirected, loop-free graph contracts.</li>
             <li>Transfer diagnosis is a fixed-margin paired mean-delta rule on one controlled condition; it is not a significance test, causality claim, or general transferability predictor.</li>
             <li>The synthetic generator supports simple graphs with at most 1,500 nodes and enumerates candidate node pairs in memory; label noise and edge additions can be too strong for very dense or single-class graphs and are rejected with a descriptive error.</li>

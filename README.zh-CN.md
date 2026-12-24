@@ -4,15 +4,16 @@
 
 **An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation**
 
-GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**本阶段（Stage 4，v0.4.0）以网页版为主要使用方式**：
+GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**本阶段（Stage 5，v0.5.0）以网页版为主要使用方式**：
 
 - **Overview**：并排查看源域 / 目标域图，检查完整图统计、交互式结构和度/类别分布。
 - **Shift lab**：用可控配方修改目标域特征、边和标签，查看偏移摘要及非神经基线结果。
 - **Adaptation lab**：在网页上运行多种子 GCN 与 CORAL-GCN 实验，查看迁移诊断、校准指标和可复现记录。
 - **Temporal lab**：在共享节点空间的合成时序域上运行严格因果的动态图链接预测分析，查看时间切分、边活动图、ROC-AUC/AP 与源域迁移差距。
+- **Neural temporal lab**：运行 Stage 5 的两层 snapshot Temporal GCN + 因果 pair-feature 融合；查看多种子 target-test ROC-AUC/AP、目标域监督参考和明确的负结果提示。
 - **Domain compatibility / Methodology**：检查两域任务是否兼容，阅读统计、偏移、评估协议与限制说明。
 
-默认 Synthetic Source / Synthetic Target 数据对可完全离线使用。网页默认不依赖 CUDA 或 PyGDA；Stage 3 的 PyGDA / 外部适应算法适配器尚未集成，当前实现的是项目内置的两层 GCN 与 CORAL-GCN。Stage 4 使用独立的时间域数据对，不替代侧栏的静态节点分类数据集选择。
+默认 Synthetic Source / Synthetic Target 数据对可完全离线使用。网页默认不依赖 CUDA 或 PyGDA；Stage 3 的 PyGDA / 外部适应算法适配器尚未集成，当前实现的是项目内置的两层 GCN 与 CORAL-GCN。Stage 4/5 使用独立的时间域数据对，不替代侧栏的静态节点分类数据集选择。Stage 5 默认合成切分上的神经源域迁移结果**没有超过 Stage 4 的 pair-logistic 基线**，页面和 README 都明确标为负结果。
 
 ![GraphShift-Lab 网页 Overview](docs/images/dashboard.png)
 
@@ -54,6 +55,29 @@ streamlit run app.py --server.port 8502
 
 > 请始终从项目根目录启动，以便 `configs/`、`assets/` 和相对数据路径正确定位。
 
+### 直达链接与一键启动（不再层层点击侧栏）
+
+现在不需要在侧栏里反复寻找页面，可以直接用 URL 打开某个 Lab，并可用 `seed` 固定随机种子：
+
+| 直达地址 | 打开页面 |
+| --- | --- |
+| `http://127.0.0.1:8501/?lab=shift` | Shift lab |
+| `http://127.0.0.1:8501/?lab=adaptation` | Adaptation lab |
+| `http://127.0.0.1:8501/?lab=temporal` | Temporal lab |
+| `http://127.0.0.1:8501/?lab=neural` | Neural temporal lab（Stage 5） |
+
+例如 `http://127.0.0.1:8501/?lab=neural&seed=42` 会直接打开 Neural temporal lab 并使用工作区种子 42。Overview 顶部也新增了 **DIRECT ACCESS** 四个一键入口。
+
+Windows 用户可以直接双击项目根目录的 **`Open-GraphShift-Lab.cmd`**：脚本会检查本地 `.venv`，若服务未运行则自动启动，等待健康检查通过，再在默认浏览器打开 Neural temporal lab。也可以在终端指定其他页面：
+
+```powershell
+.\Open-GraphShift-Lab.cmd temporal
+.\Open-GraphShift-Lab.cmd adaptation
+.\Open-GraphShift-Lab.cmd neural
+```
+
+这些直达链接依赖本地正在运行的 Streamlit 服务，不是公网托管链接；公网部署需要额外的托管账号和配置，本项目没有声称已做到。
+
 ## 网页页面导览
 
 ### 侧栏：选择实验对象
@@ -62,7 +86,7 @@ streamlit run app.py --server.port 8502
 
 - 所有页面共享同一组源域、目标域和随机种子；
 - 在页面间切换时，这组选择会保留；
-- 更改源域、目标域或随机种子后，Shift lab / Adaptation lab 会针对新工作区运行；Temporal lab 使用自己的共享节点时序域，但会复用侧栏的 Random seed。
+- 更改源域、目标域或随机种子后，Shift lab / Adaptation lab 会针对新工作区运行；Temporal lab / Neural temporal lab 使用自己的共享节点时序域，但会复用侧栏的 Random seed。
 
 内置可选数据集：
 
@@ -179,7 +203,7 @@ Shift lab 的评估协议是“源域训练/源域验证选参，目标域验证
 
 ![Temporal lab：链接预测汇总表、模型选择记录与解释边界](docs/images/temporal-lab-results.png)
 
-默认配置（v0.4.0）一次实际运行：
+默认配置（v0.5.0 下复跑一致）一次实际运行：
 
 | 预测器 | target-test ROC-AUC | target-test Average Precision |
 | --- | ---: | ---: |
@@ -188,6 +212,34 @@ Shift lab 的评估协议是“源域训练/源域验证选参，目标域验证
 | Target-supervised reference | 0.6611 | 0.7280 |
 
 目标域监督参考减源域迁移模型的 ROC-AUC 差为 **-0.0251**。这只说明在这一个合成切分上源域迁移模型的 ROC-AUC 略高；**不说明不需要适应，也不是显著性检验或生产预测结论**。Stage 4 使用手工构造的因果 pair features 和线性模型，不是神经时序图网络。
+
+### Neural temporal lab：Stage 5 神经时序链接预测
+
+Stage 5 在同样的合成共享节点时序域、同样的严格时间切分和同样的 7 个因果 pair features 上增加神经模型：
+
+- **Temporal GCN**：每个预测时间 `t` 只用时间戳严格小于 `t` 的历史边构造无向邻接矩阵；两层 `GCNConv`（ReLU + dropout）产生节点嵌入；
+- **Pair decoder**：把两个端点嵌入的逐元素乘积、绝对差、和，与标准化后的 7 个因果 pair features 拼接，经 MLP 输出链接 logit；
+- **训练**：CPU、Adam、BCEWithLogitsLoss，默认 3 个种子（7、17、27）、hidden 16、80 epochs、dropout 0.2、learning rate 0.01、weight decay 0.0005；每个种子固定使用最后一个 epoch，不做基于验证集的早停或 checkpoint 选择；
+- **源域迁移模型**只使用源域 train snapshots；**目标域监督参考**只使用目标域 train snapshots，仍不是无监督适应方法；
+- **隔离**：所有 seed 的所有模型拟合完毕后，才构造并评分目标域 test examples；
+- **汇总**：ROC-AUC、Average Precision、Accuracy@0.5、F1@0.5 的 mean ± sample std；配对 gap 是每个 seed 的目标监督参考 ROC-AUC 减源域迁移 ROC-AUC。
+
+默认 seed 42 的实际运行：
+
+| 神经预测器 | target-test ROC-AUC | target-test Average Precision |
+| --- | ---: | ---: |
+| Temporal GCN · source transfer | 0.4996 ± 0.0101 | 0.5891 ± 0.0209 |
+| Temporal GCN · target-supervised reference | 0.6191 ± 0.0344 | 0.6729 ± 0.0426 |
+
+配对 gap 为 **+0.1194 ± 0.0278**。
+
+**明确的负结果**：同一默认切分上，Stage 4 源域迁移 pair-logistic 基线的 target-test ROC-AUC 是 **0.6862**，而 Stage 5 神经源域迁移均值只有 **0.4996 ± 0.0101**。在这个小型合成设置里，带因果 pair-feature 融合的 snapshot Temporal GCN **没有超过工程化特征的线性基线**。网页会在 seed 42 下明确显示这一负结果，而不是隐藏或挑选有利数字。这不代表神经时序模型普遍不行；当前实现只是固定预算的 snapshot GCN，不是 TGN/TGAT 类时序记忆网络。
+
+![Neural temporal lab：Stage 5 Temporal GCN 设置、指标与负结果提示](docs/images/neural-temporal-lab.png)
+
+![Neural temporal lab：逐种子神经指标与解释边界](docs/images/neural-temporal-lab-results.png)
+
+直达地址：`/?lab=neural`（可加 `&seed=42`）；Windows 可双击 `Open-GraphShift-Lab.cmd` 一步启动并打开。
 
 ### Methodology：方法与限制
 
@@ -198,6 +250,7 @@ Shift lab 的评估协议是“源域训练/源域验证选参，目标域验证
 - 受控偏移各算子的精确定义、执行顺序和随机种子；
 - Stage 2 基线评估协议与 Stage 3 GCN/CORAL-GCN 多种子协议；
 - Stage 4 因果时序图契约、时间切分、pair features、负采样与链接预测诊断；
+- Stage 5 神经 Temporal GCN 架构、固定 epoch 预算、多种子汇总、目标域测试隔离与默认负结果；
 - ECE / Brier 定义与迁移诊断规则；
 - 科研边界和已知限制。
 
@@ -210,7 +263,8 @@ Shift lab 的评估协议是“源域训练/源域验证选参，目标域验证
 5. 展开 **Inspect protocol and diagnosis record** 与 **Inspect per-seed metrics and calibration**，确认评估规则和每次种子的结果，而不是只看一个汇总数字。
 6. 如需真实数据，在侧栏选择 Cora / CiteSeer / PubMed。首次加载可能下载较慢；受限网络下建议继续使用合成数据。
 7. 打开 **Temporal lab**，查看 24 步时序域、严格按时间划分的 train/validation/test、边事件图，以及 feature similarity、源域时序迁移与目标域监督参考的 ROC-AUC/AP 对比。
-8. 在把任何结果用于研究判断前，阅读 Adaptation lab / Temporal lab 的解释边界和 Methodology 的限制。
+8. 打开 **Neural temporal lab**（或直接访问 `/?lab=neural`），查看 Stage 5 的多种子神经指标、逐种子结果、协议展开面板，以及“神经模型没有超过 Stage 4 基线”的负结果提示。
+9. 在把任何结果用于研究判断前，阅读 Adaptation lab / Temporal lab / Neural temporal lab 的解释边界和 Methodology 的限制。
 
 ## 数据、缓存与配置
 
@@ -220,6 +274,7 @@ Shift lab 的评估协议是“源域训练/源域验证选参，目标域验证
 | `configs/stage2_shift.json` | 默认受控偏移配方（特征偏移/缩放/噪声、边删减/新增、标签噪声） |
 | `configs/stage3.json` | Stage 3 GCN/CORAL-GCN 训练预算、种子、迁移 margin、ECE 分箱数 |
 | `configs/stage4.json` | Stage 4 时序生成种子、严格时间切分、负采样、最近衰减与 pair-logistic 设置 |
+| `configs/stage5.json` | Stage 5 神经时序研究：生成/切分/采样、种子 [7,17,27]、hidden 16、epochs 80、learning rate、weight decay、dropout |
 
 - 默认合成图可离线生成；真实 Planetoid 数据首次加载通常需要访问网络。
 - 规范化图缓存位于 `data/cache/v2/`，当前版本因共享类中心的合成特征语义而使用缓存版本 v2。
@@ -251,9 +306,14 @@ python experiments\run_stage3_adaptation.py `
 python experiments\run_stage4_temporal.py `
   --config configs\stage4.json `
   --output experiments\results\stage4-temporal.json
+
+# Stage 5 神经时序链接预测
+python experiments\run_stage5_neural.py `
+  --config configs\stage5.json `
+  --output experiments\results\stage5-neural.json
 ```
 
-Stage 3 CLI 支持 `--unshifted`、`--seeds 7,17,27` 等参数；Stage 4 CLI 支持 `--seed` 覆盖时序生成种子。完整参数可用 `--help` 查看。
+Stage 3 CLI 支持 `--unshifted`、`--seeds 7,17,27` 等参数；Stage 4/5 CLI 支持 `--seed` 覆盖时序生成种子。完整参数可用 `--help` 查看。
 
 ## 测试与质量检查
 
@@ -271,7 +331,7 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 .\.venv\Scripts\python.exe -m pytest -m network -q
 ```
 
-更完整的阶段验证记录、环境版本与测试覆盖清单见 [English README](README.md)。GitHub Actions 配置位于 `.github/workflows/ci.yml`；当前工作目录不是 Git 仓库，本次没有推送远程或执行 GitHub 托管 CI。
+更完整的阶段验证记录、环境版本与测试覆盖清单见 [English README](README.md)。GitHub Actions 配置位于 `.github/workflows/ci.yml`。当前仓库已建立并推送到私有 GitHub 仓库 `dezhi-research/GraphShift-Lab`；本地的 Pages 直达链接和 `Open-GraphShift-Lab.cmd` 不是公网托管，GitHub 托管的 Actions 运行结果不在此处声称已验证。
 
 ## 当前范围与限制
 
@@ -279,12 +339,15 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 - **Stage 2**：可控目标域偏移、非神经基线、源域选参与目标域测试隔离。
 - **Stage 3**：内置 Source-only GCN、CORAL-GCN、多种子评估、ECE/Brier 校准、描述性迁移诊断和 Adaptation lab。
 - **Stage 4**：共享节点合成时序域、严格时间划分、因果 pair features、时序链接预测基线/迁移模型/目标域监督参考、Temporal lab、JSON 记录。
-- **Planned**：PyGDA / 外部适应算法适配器、神经时序图网络、真实事件流验证、更丰富的迁移诊断与显著性分析。
+- **Stage 5**：snapshot Temporal GCN（两层 GCNConv + 因果 pair-feature 融合 MLP 解码器）、多种子固定预算训练、目标域监督神经参考、Neural temporal lab、明确的默认负结果、直达链接与一键启动。
+- **Planned**：PyGDA / 外部适应算法适配器、TGN/TGAT 类时序记忆网络、真实事件流验证、公网托管、更丰富的迁移诊断与显著性分析。
 - 迁移诊断只是固定 margin 的配对均值差分类，不是显著性或因果结论。
 - 当前 CORAL-GCN 只做二阶特征协方差对齐；没有领域判别器、伪标签、目标域监督微调或其他适应策略。
 - GCN/CORAL-GCN 只支持无向、无存储自环的图契约；有向图统计仍可用，但不能进入 Adaptation lab。
-- Stage 4 只支持无向、静态节点特征的合成时序边事件流；不是神经时序图网络，也不覆盖真实事件日志或生产预测。
+- Stage 4/5 只支持无向、静态节点特征的合成时序边事件流；Stage 5 不是 TGN/TGAT 类时序记忆网络，也不覆盖真实事件日志或生产预测。
 - Temporal lab 中的目标域监督参考模型不是适应方法；跨域 ROC-AUC gap 只是单个合成切分的描述性量，不是显著性检验或泛化结论。
+- Stage 5 默认 seed 42 的神经源域迁移 target-test ROC-AUC 为 0.4996 ± 0.0101，低于 Stage 4 的 0.6862；这是该小型合成设置下的负结果，不是对神经模型的普遍结论。
+- 直达链接与一键启动只适用于本地 `.venv` + 本地 Streamlit 服务；公网 URL 需要额外托管配置，当前未实现。
 - 合成图最多 1,500 个节点；受控偏移与合成结果不代表真实世界分布偏移。
 - 仅内置英文界面文案目录；本中文文档是使用说明，Streamlit 界面本身仍以英文为主。
 - GPU 路径未实现；所有网页实验在 CPU 上运行。

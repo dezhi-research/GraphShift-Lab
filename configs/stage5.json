@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "train_end": 14,
+  "val_end": 19,
+  "warmup": 1,
+  "negatives_per_positive": 1,
+  "negative_seed": 7,
+  "recency_decay": 3.0,
+  "seeds": [7, 17, 27],
+  "hidden_channels": 16,
+  "epochs": 80,
+  "learning_rate": 0.01,
+  "weight_decay": 0.0005,
+  "dropout": 0.2
+}

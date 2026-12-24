@@ -21,8 +21,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Controls synthetic generation, subgraph sampling, and graph layout."
         ),
         "sidebar.status": (
-            "Stage 4 runs on CPU and needs no PyGDA install. "
-            "The default synthetic pair works offline."
+            "Stage 5 runs on CPU and needs no PyGDA install. "
+            "Default synthetic pairs and direct lab links work offline."
         ),
         "hero.kicker": "GRAPH DISTRIBUTION SHIFT · INTERACTIVE LABORATORY",
         "hero.title": "GraphShift-Lab",
@@ -30,12 +30,13 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation"
         ),
         "hero.body": (
-            "Inspect graph domains, apply controlled shifts, and compare source-only "
-            "baselines, a CORAL-GCN adaptation diagnostic, and causal temporal link "
-            "prediction through a web-first workspace."
+            "Inspect graph domains, apply controlled shifts, compare source-only "
+            "baselines, run GCN/CORAL-GCN adaptation diagnostics, and evaluate causal "
+            "temporal and neural temporal link prediction through a web-first workspace "
+            "with direct lab links."
         ),
-        "hero.pill.stage": "Stage 4 · Temporal link prediction",
-        "hero.pill.baselines": "Causal temporal diagnostics",
+        "hero.pill.stage": "Stage 5 · Neural temporal link prediction",
+        "hero.pill.baselines": "Temporal GCN + direct lab links",
         "hero.pill.cpu": "CPU-first",
         "section.snapshot.eyebrow": "01 / SNAPSHOT",
         "section.snapshot.title": "Domain snapshot",
@@ -107,13 +108,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "page.method.title": "How GraphShift-Lab counts, shifts, adapts, and evaluates",
         "page.method.intro": (
             "A compact reference for counting rules, controlled shift operators, the "
-            "source-only, adaptation, and causal temporal protocols, diagnostics, and the "
-            "research boundary of this release."
+            "source-only, adaptation, causal temporal, and neural temporal protocols, "
+            "diagnostics, and the research boundary of this release."
         ),
         "footer.scope": (
-            "Stage 4 reports descriptive diagnostics for controlled synthetic simulations, "
-            "including causal temporal link prediction. It does not establish general "
-            "adaptation success, forecasting performance, or positive transfer."
+            "Stage 5 reports descriptive diagnostics for controlled synthetic simulations, "
+            "including a neural temporal snapshot GCN. The default neural model does not beat "
+            "the Stage 4 engineered-feature baseline; no general adaptation, neural "
+            "superiority, or forecasting claim is made."
         ),
         "footer.method_link": "Read the methodology",
     }

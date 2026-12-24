@@ -10,7 +10,9 @@ Stage 1 provides the observational graph workspace. Stage 2 adds controlled
 shift recipes, non-neural source-only baselines, a leakage-separated evaluation
 protocol, and the Shift lab. Stage 3 adds a graph-aware GCN baseline,
 unsupervised CORAL-GCN adaptation, multi-seed evaluation, ECE/Brier calibration,
-descriptive transfer diagnostics, and the Adaptation lab.
+descriptive transfer diagnostics, and the Adaptation lab. Stage 4 adds causal
+dynamic link prediction in the Temporal lab. Stage 5 adds a snapshot Temporal
+GCN, Neural temporal lab, and direct lab links / one-click local launch.
 
 ## Module map
 
@@ -19,12 +21,13 @@ descriptive transfer diagnostics, and the Adaptation lab.
 | Dataset adapters | Synthetic graphs with optional shared latent centers, Planetoid loading, edge normalization, validation, caching, isolated source/target bundles | `graphshift/data/`, `graphshift/graph_ops.py` |
 | Analysis | Full-graph structural and label statistics with explicit directed, self-loop, and duplicate-edge semantics | `graphshift/analysis/statistics.py` |
 | Controlled shifts | Typed seeded recipes for target features, edges, and labels; immutable transformed copies and exact summaries | `graphshift/simulation/` |
-| Baselines and models | Majority/logistic source-only baselines, two-layer GCN, Deep CORAL loss, seeded GCN/CORAL-GCN training | `graphshift/models/` |
-| Evaluation | Split roles, source-only fitting/selection, metrics, ECE/Brier calibration, multi-seed adaptation study, transfer diagnosis, JSON records | `graphshift/evaluation/` |
+| Baselines and models | Majority/logistic source-only baselines, two-layer GCN, Deep CORAL loss, seeded GCN/CORAL-GCN training, temporal pair-logistic and snapshot Temporal GCN | `graphshift/models/`, `graphshift/temporal/` |
+| Evaluation | Split roles, source-only fitting/selection, metrics, ECE/Brier calibration, multi-seed adaptation study, transfer diagnosis, causal temporal link prediction, neural temporal study, JSON records | `graphshift/evaluation/`, `graphshift/temporal/` |
 | Visualization | Seeded subgraph sampling, deterministic layout, pure Plotly figure builders | `graphshift/visualization/` |
-| Presentation | Streamlit entrypoint, shared sidebar, Overview/Compatibility/Shift/Adaptation/Methodology pages, theme, i18n lookups | `app.py`, `pages/`, `graphshift/ui.py`, `graphshift/i18n.py`, `assets/` |
-| Reproducibility | Typed configs, seed validation, Stage 1/2/3 CLIs and JSON records | `graphshift/config.py`, `graphshift/seeding.py`, `graphshift/audit.py`, `experiments/`, `configs/` |
-| Planned | External/PyGDA adapters, richer diagnostics, temporal models | `graphshift/diagnosis/`, `graphshift/temporal/` |
+| Presentation | Streamlit entrypoint, shared sidebar, Overview/Compatibility/Shift/Adaptation/Temporal/Neural temporal/Methodology pages, theme, i18n lookups | `app.py`, `pages/`, `graphshift/ui.py`, `graphshift/i18n.py`, `assets/` |
+| Direct links | Key/page mapping, `?lab=...` redirect on Overview, `?seed=...` one-time seed application, Overview quick-launch row, launcher script | `graphshift/links.py`, `pages/0_Overview.py`, `scripts/open_lab.ps1`, `Open-GraphShift-Lab.cmd` |
+| Reproducibility | Typed configs, seed validation, Stage 1–5 CLIs and JSON records | `graphshift/config.py`, `graphshift/seeding.py`, `graphshift/audit.py`, `experiments/`, `configs/` |
+| Planned | External/PyGDA adapters, richer diagnostics, TGN/TGAT memory networks, real event streams, public hosting | `graphshift/diagnosis/` |
 
 ## Data flow
 
@@ -66,8 +69,9 @@ generator semantics changed from Stage 1.
 
 ## Shared Streamlit state
 
-`app.py` is the entrypoint. It configures the page, renders sidebar controls,
-registers the Overview, Domain compatibility, Shift lab, Adaptation lab, and
+`app.py` is the entrypoint. It configures the page, applies a bookmarkable
+`?seed=...` once, renders sidebar controls, registers the Overview, Domain
+compatibility, Shift lab, Adaptation lab, Temporal lab, Neural temporal lab, and
 Methodology pages with `st.navigation`, and runs the selected page. Shared
 sidebar widgets live in the entrypoint because Streamlit scopes widgets created
 inside a page to that page and clears them on page changes. Pages read the
@@ -81,6 +85,15 @@ last submitted signature, the page says so and keeps showing the last completed
 run. If the shared workspace (`source`, `target`, seed) changes, it automatically
 runs with the current form values. This avoids accidental CPU training on every
 slider drag while keeping the web workflow responsive.
+
+`pages/0_Overview.py` reads `st.query_params["lab"]`; for known lab keys it
+removes that parameter and calls `st.switch_page` to the mapped page. This gives
+bookmarkable root URLs such as `/?lab=neural&seed=42` without duplicating page
+logic. The Overview also renders a `DIRECT ACCESS` row using `st.page_link`.
+`scripts/open_lab.ps1` starts the local `.venv` Streamlit process when needed,
+waits for `/_stcore/health`, and opens the selected lab URL; the Windows wrapper
+is `Open-GraphShift-Lab.cmd`. These are local convenience routes only and do
+not change training, split, or comparison rules.
 
 ## Graph contract
 
@@ -160,6 +173,48 @@ significance test.
 PyGDA or external adaptation adapters and other neural encoders are not
 implemented.
 
+## Stage 4 temporal link prediction
+
+`graphshift/temporal/graphs.py` defines an undirected canonical `TemporalGraph`
+with static node features, edge_index, and integer event timestamps. Temporal
+Source/Target share 48 node identities and 8 feature dimensions (same node-space
+and feature schemas) while their activity phase, feature noise, feature offset,
+and generator seed differ. Each stream has 24 aligned time steps and 20 edges
+per step. `splits.py` defines warmup 0, train 1–13, validation 14–18, test 19–23
+and rejects overlapping/disordered splits.
+
+`examples.py` builds causal pair features (feature cosine, negative L2, common
+neighbors, Jaccard, Adamic-Adar, preferential attachment, recency-weighted
+interaction) using ONLY edges with timestamp `< t`; negatives are sampled without
+replacement from pairs absent through `t` with per-time local seeds. Stage 4
+compares feature similarity, temporal pair-logistic source transfer, and a
+target-supervised reference; see `study.py`, `configs/stage4.json`,
+`experiments/run_stage4_temporal.py`, and `pages/5_Temporal_Lab.py`.
+
+## Stage 5 neural temporal link prediction
+
+`neural.py` defines `history_edge_index` (bidirectional history adjacency,
+strictly earlier edges only), a two-layer `GCNConv` snapshot encoder, and a
+symmetric pair decoder. The decoder concatenates product, absolute difference,
+and sum of endpoint embeddings with 7 standardized causal pair features and
+applies an MLP to produce link logits. Pair-feature normalization uses training
+rows only and is stored in `TemporalGCNRun`; prediction uses the same training
+statistics. `fit_temporal_gcn` trains with Adam + BCEWithLogits on CPU for a
+fixed epoch budget, restores torch/random RNG state, and uses dropout under the
+seed-isolated torch RNG. Every seed uses the final epoch: no validation early
+stopping or checkpoint selection.
+
+`neural_study.py` builds source/target train and validation examples, fits both
+source-transfer and target-supervised reference models for every seed, and only
+then builds/scoring target-test examples. It aggregates ROC-AUC, average
+precision, accuracy@0.5, and F1@0.5 as mean ± sample std; the paired gap is
+per-seed target-reference minus per-seed source-transfer target-test ROC-AUC.
+On the default seed-42 split the neural source-transfer target-test ROC-AUC is
+0.4996 ± 0.0101, below the Stage 4 pair-logistic baseline 0.6862; pages,
+Methodology, README and the record state this negative result explicitly.
+`configs/stage5.json`, `experiments/run_stage5_neural.py`, and
+`pages/6_Neural_Temporal_Lab.py` expose the study.
+
 ## Reproducibility and isolation
 
 - Seeds are validated integers in `[0, 2_147_483_647]`, explicit across sidebar,
@@ -174,18 +229,23 @@ implemented.
   with per-split metrics and selection records.
 - Stage 3 records configs, condition, shift summary, compatibility, runtime,
   per-seed metrics/calibration, aggregates, protocol, and diagnosis.
+- Stage 4/5 records temporal specs, split steps, compatibility, configs, runtime,
+  per-predictor/per-seed metrics, aggregates, protocols, and descriptive gaps.
+  Stage 5 also records per-seed final train losses.
 - `check_domain_compatibility` checks task, feature dimension, feature
   semantics, class count, and label semantics separately.
 - Streamlit `AppTest` smoke tests cover rendering and multipage navigation.
   Interactive behavior (sidebar changes, Plotly hover/zoom/pan, form submission
-  in Adaptation lab, real-data selection) is verified in a real browser during
+  in Adaptation lab, real-data selection, direct lab URLs, quick-launch links,
+  and seed URL parameters) is verified in a real browser during
   release verification because this Streamlit version's AppTest element tree
   drops shared sidebar widgets after a widget-triggered rerun.
 
 ## Extension points
 
-Stage 4 can add temporal data and cross-domain dynamic link prediction in
-`graphshift/temporal/`. Richer diagnostics can use `graphshift/diagnosis/`.
-External/PyGDA adapters, significance testing of transfer, and extra encoders
-remain planned and must preserve current label-isolation and protocol rules.
-No Stage 4 or external-adapter result is claimed in this release.
+Richer diagnostics can use `graphshift/diagnosis/`. TGN/TGAT-style temporal
+memory networks, real timestamped event streams, public hosting, external/PyGDA
+adapters, significance testing of transfer, and extra encoders remain planned
+and must preserve current label-isolation and protocol rules. Stage 5 currently
+implements only a fixed-budget snapshot Temporal GCN; no general neural
+superiority or public hosted URL is claimed.
