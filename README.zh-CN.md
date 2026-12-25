@@ -9,7 +9,7 @@
 [![CI](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml)
 [![Container](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml)
 [![Release v0.8.0](https://img.shields.io/badge/release-v0.8.0-0F766E)](https://github.com/dezhi-research/GraphShift-Lab/releases/tag/v0.8.0)
-[![GHCR image](https://img.shields.io/badge/GHCR-graphshift--lab--cpu-2496ED?logo=docker&logoColor=white)](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab-cpu)
+[![GHCR image](https://img.shields.io/badge/GHCR-graphshift--lab-2496ED?logo=docker&logoColor=white)](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
@@ -56,13 +56,13 @@ GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台�
 Stage 8 把可部署版本真正发布出来，开发者无需先克隆仓库或安装 Python 即可拉取镜像：
 
 ```bash
-docker pull ghcr.io/dezhi-research/graphshift-lab-cpu:latest
+docker pull ghcr.io/dezhi-research/graphshift-lab:latest
 docker run --rm --name graphshift-lab --publish 8501:8501 \
-  ghcr.io/dezhi-research/graphshift-lab-cpu:latest
+  ghcr.io/dezhi-research/graphshift-lab:latest
 ```
 
 已发布标签：`latest`、`v0.8.0`、`sha-<12>`（不可变提交标签）；镜像为 **linux/amd64** CPU-only。
-GHCR 包页：<https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab-cpu>。
+GHCR 包页：<https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab>。
 
 GitHub Actions **Container** 工作流只有在 `main` 上的 push 或手动触发、且在容器健康接口/HTTP 200/import 冒烟测试通过后，
 才使用 `GITHUB_TOKEN` 登录 GHCR 并推送；Pull Request 只构建和冒烟，不会发布镜像。
@@ -103,9 +103,9 @@ Stage 7 增加了可复现的 CPU-only 部署包，Stage 8 将构建好的镜像
 
 ```bash
 # 直接拉取公开镜像
-docker pull ghcr.io/dezhi-research/graphshift-lab-cpu:latest
+docker pull ghcr.io/dezhi-research/graphshift-lab:latest
 docker run --rm --name graphshift-lab --publish 8501:8501 \
-  ghcr.io/dezhi-research/graphshift-lab-cpu:latest
+  ghcr.io/dezhi-research/graphshift-lab:latest
 ```
 
 也可以从源码本地构建：

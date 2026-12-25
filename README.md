@@ -9,7 +9,7 @@
 [![CI](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml)
 [![Container](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml)
 [![Release v0.8.0](https://img.shields.io/badge/release-v0.8.0-0F766E)](https://github.com/dezhi-research/GraphShift-Lab/releases/tag/v0.8.0)
-[![GHCR image](https://img.shields.io/badge/GHCR-graphshift--lab--cpu-2496ED?logo=docker&logoColor=white)](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab-cpu)
+[![GHCR image](https://img.shields.io/badge/GHCR-graphshift--lab-2496ED?logo=docker&logoColor=white)](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
@@ -36,7 +36,7 @@ you get the graph, the intervention, the baseline, the protocol, the calibration
 signal, the failure mode, and the reproducibility record in one place.
 
 **New in 0.8.0:** see the [latest release](https://github.com/dezhi-research/GraphShift-Lab/releases/latest) and the [complete changelog](CHANGELOG.md). We added a **public CPU-only image on GitHub Container Registry**
-(`ghcr.io/dezhi-research/graphshift-lab-cpu`) with `latest`, `v0.8.0` and `sha-<12>`
+(`ghcr.io/dezhi-research/graphshift-lab`) with `latest`, `v0.8.0` and `sha-<12>`
 tags, plus a **GitHub Release v0.8.0**, `CONTRIBUTING.md`, `SECURITY.md`,
 changelog, and issue/PR templates. The Container workflow publishes only from
 `main` after health/HTTP/import smoke gates pass. Stage 7's Dockerfile,
@@ -83,7 +83,7 @@ offline tests, Ruff checks and real Planetoid adapter tests are included.
 | **5 — Predict (neural)** | Neural temporal lab | Snapshot Temporal GCN with causal pair-feature fusion, 3 seeds and explicit limits | Neural source transfer 0.4996 ± 0.0101 — **does not beat Stage 4 baseline** |
 | **6 — Share** | Bilingual web UI | English / 简体中文 switching, direct lab URLs, one-click launch, public documentation | Toggle in sidebar; `/?lab=neural&lang=zh&seed=42` |
 | **7 — Deploy** | CPU-only Docker · Compose · Container CI | Reproducible non-root image, `PORT` support, stdlib health check, image build + HTTP smoke workflow, deployment guide | `docker build -t graphshift-lab:local .` → `http://127.0.0.1:8501/` |
-| **8 — Distribute** | GHCR · GitHub Release · community files | Pullable versioned CPU image, release notes, contributing/security/conduct docs, issue forms and PR checklist | `docker pull ghcr.io/dezhi-research/graphshift-lab-cpu:latest` |
+| **8 — Distribute** | GHCR · GitHub Release · community files | Pullable versioned CPU image, release notes, contributing/security/conduct docs, issue forms and PR checklist | `docker pull ghcr.io/dezhi-research/graphshift-lab:latest` |
 
 > The table is a quick orientation, **not** a leaderboard. See
 > [Selected measured results](#selected-measured-results) for full metric names,
@@ -126,7 +126,7 @@ offline tests, Ruff checks and real Planetoid adapter tests are included.
 | Compose service | Implemented | `compose.yaml` builds the image, publishes `8501:8501`, mounts named `graphshift-data` volume for optional real-data caches, healthcheck + restart policy |
 | Container CI | Implemented | `.github/workflows/docker.yml`: build image → run container → wait for `/_stcore/health` + HTTP 200 → import/language smoke check → logs + cleanup |
 | Deployment guide | Implemented | Docker, Compose, Streamlit Community Cloud instructions and small CPU VM guidance in `docs/deployment.md`; honest no-public-URL boundary |
-| Public GHCR image | Implemented | `ghcr.io/dezhi-research/graphshift-lab-cpu:latest`, `:v0.8.0`, `:sha-<12>`; published by GitHub Actions from `main` after container smoke gates |
+| Public GHCR image | Implemented | `ghcr.io/dezhi-research/graphshift-lab:latest`, `:v0.8.0`, `:sha-<12>`; published by GitHub Actions from `main` after container smoke gates |
 | GitHub Release & changelog | Implemented | Tagged release `v0.8.0`, release notes, [CHANGELOG.md](CHANGELOG.md) covering Stages 1–8 |
 | Community & security files | Implemented | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), bug/feature issue forms and PR template |
 | PyGDA / external adaptation adapters | **Planned** | Not integrated; Stage 3 implements only the in-house GCN and CORAL-GCN |
@@ -142,7 +142,7 @@ experiment, not sufficient for positive transfer.
 - [Why GraphShift-Lab?](#why-graphshift-lab) · [Eight stages at a glance](#eight-stages-at-a-glance)
 - [What is implemented](#what-is-implemented) · [Selected measured results](#selected-measured-results)
 - [Bilingual web interface](#bilingual-web-interface) · [Quick start](#quick-start) · [Direct lab links](#direct-lab-links)
-- [Deployment](#deployment) · [GHCR package](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab-cpu) · [Release v0.8.0](https://github.com/dezhi-research/GraphShift-Lab/releases/tag/v0.8.0)
+- [Deployment](#deployment) · [GHCR package](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab) · [Release v0.8.0](https://github.com/dezhi-research/GraphShift-Lab/releases/tag/v0.8.0)
 - [Graph and shift semantics](#graph-and-shift-semantics) · [Neural temporal link prediction (Stage 5)](#neural-temporal-link-prediction-stage-5) · [Reproducible CLI records](#reproducible-cli-records)
 - [Project architecture](#project-architecture) · [Testing and linting](#testing-and-linting) · [Research integrity](#research-integrity)
 - [Roadmap](#roadmap) · [Citation](#citation) · [License](#license)
@@ -461,19 +461,19 @@ account, uploaded data, API key or GPU is needed for the default synthetic demo.
 ### Pull the published image from GHCR
 
 ```bash
-docker pull ghcr.io/dezhi-research/graphshift-lab-cpu:latest
+docker pull ghcr.io/dezhi-research/graphshift-lab:latest
 docker run --rm --name graphshift-lab --publish 8501:8501 \
-  ghcr.io/dezhi-research/graphshift-lab-cpu:latest
+  ghcr.io/dezhi-research/graphshift-lab:latest
 ```
 
 Published tags:
 
-- `ghcr.io/dezhi-research/graphshift-lab-cpu:latest`
-- `ghcr.io/dezhi-research/graphshift-lab-cpu:v0.8.0`
-- `ghcr.io/dezhi-research/graphshift-lab-cpu:sha-<12>` (immutable commit tag)
+- `ghcr.io/dezhi-research/graphshift-lab:latest`
+- `ghcr.io/dezhi-research/graphshift-lab:v0.8.0`
+- `ghcr.io/dezhi-research/graphshift-lab:sha-<12>` (immutable commit tag)
 
 The image is built on `ubuntu-latest` as **linux/amd64**. Package page:
-<https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab-cpu>.
+<https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab>.
 
 ### Build locally in two commands
 
@@ -1062,7 +1062,7 @@ Verified before delivery on Windows 10 with Python 3.11.18, CPU-only PyTorch
   Windows verification VM; the hosted container result is the evidence.
   On `main`, after the smoke gates pass, the workflow publishes `latest`,
   `v0.8.0` and a `sha-<12>` tag to
-  `ghcr.io/dezhi-research/graphshift-lab-cpu`; PR builds never publish. The public
+  `ghcr.io/dezhi-research/graphshift-lab`; PR builds never publish. The public
   tags are verifiable through the GHCR registry without repository credentials.
 - `pip check` — no broken requirements.
 
