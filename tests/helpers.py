@@ -2,10 +2,29 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 
 import torch
 from torch_geometric.data import Data
+
+
+def assert_neural_metric_values(values: list[str]) -> None:
+    """Validate formatted Stage 5 neural metric cards without pinning OS-specific floats."""
+
+    assert len(values) == 3
+    for value in values[:2]:
+        assert re.fullmatch(r"\d+\.\d{4} ± \d+\.\d{4}", value), value
+    assert re.fullmatch(r"[+-]\d+\.\d{4} ± \d+\.\d{4}", values[2]), values[2]
+    source_mean, source_std = (float(part) for part in values[0].split(" ± "))
+    reference_mean, reference_std = (float(part) for part in values[1].split(" ± "))
+    gap_mean, gap_std = (float(part) for part in values[2].split(" ± "))
+    assert 0.0 <= source_mean <= 1.0 and 0.0 <= reference_mean <= 1.0
+    assert source_std >= 0.0 and reference_std >= 0.0 and gap_std >= 0.0
+    # Each displayed value is rounded to four decimals; the derived gap can
+    # therefore differ from (rounded reference - rounded source) by up to
+    # 1.5e-4. This tolerates rounding and cross-OS float variance.
+    assert abs(gap_mean - (reference_mean - source_mean)) <= 1.6e-4
 
 
 def make_data(

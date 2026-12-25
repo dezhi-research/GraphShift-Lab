@@ -4,6 +4,12 @@
 # serves Streamlit on PORT (default 8501).
 FROM python:3.11-slim-bookworm
 
+LABEL org.opencontainers.image.title="GraphShift-Lab" \
+      org.opencontainers.image.description="An interactive, bilingual laboratory for graph distribution shift, GNN adaptation, and temporal link prediction" \
+      org.opencontainers.image.source="https://github.com/dezhi-research/GraphShift-Lab" \
+      org.opencontainers.image.url="https://github.com/dezhi-research/GraphShift-Lab" \
+      org.opencontainers.image.licenses="MIT"
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \

@@ -16,7 +16,7 @@ def test_container_workflow_publishes_versioned_ghcr_image_only_from_main() -> N
     main_only = "github.event_name != 'pull_request' && github.ref == 'refs/heads/main'"
     assert workflow.count(main_only) == 2
     for token in (
-        "REGISTRY_IMAGE: ghcr.io/${{ github.repository_owner }}/graphshift-lab",
+        "REGISTRY_IMAGE: ghcr.io/${{ github.repository_owner }}/graphshift-lab-cpu",
         "tomllib.load(open('pyproject.toml', 'rb'))['project']['version']",
         'docker tag graphshift-lab:ci "${REGISTRY_IMAGE}:latest"',
         'docker tag graphshift-lab:ci "${REGISTRY_IMAGE}:v${VERSION}"',
@@ -101,7 +101,7 @@ def test_changelog_and_readmes_describe_public_distribution_and_release() -> Non
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     for phrase in (
         "## [0.8.0]",
-        "ghcr.io/dezhi-research/graphshift-lab",
+        "ghcr.io/dezhi-research/graphshift-lab-cpu",
         "GitHub Release v0.8.0",
         "## [0.7.0]",
         "## [0.6.0]",
@@ -111,7 +111,7 @@ def test_changelog_and_readmes_describe_public_distribution_and_release() -> Non
         assert phrase in changelog
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for phrase in (
-        "ghcr.io/dezhi-research/graphshift-lab:latest",
+        "ghcr.io/dezhi-research/graphshift-lab-cpu:latest",
         "releases/tag/v0.8.0",
         "Eight stages at a glance",
         "Stage 8",
@@ -123,7 +123,7 @@ def test_changelog_and_readmes_describe_public_distribution_and_release() -> Non
         assert phrase in readme
     chinese = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
     for phrase in (
-        "ghcr.io/dezhi-research/graphshift-lab:latest",
+        "ghcr.io/dezhi-research/graphshift-lab-cpu:latest",
         "releases/tag/v0.8.0",
         "Stage 8",
         "CONTRIBUTING.md",
@@ -135,8 +135,8 @@ def test_changelog_and_readmes_describe_public_distribution_and_release() -> Non
 def test_deployment_guide_documents_prebuilt_ghcr_image_and_publish_tags() -> None:
     guide = (ROOT / "docs/deployment.md").read_text(encoding="utf-8")
     for phrase in (
-        "docker pull ghcr.io/dezhi-research/graphshift-lab:latest",
-        "ghcr.io/dezhi-research/graphshift-lab:v0.8.0",
+        "docker pull ghcr.io/dezhi-research/graphshift-lab-cpu:latest",
+        "ghcr.io/dezhi-research/graphshift-lab-cpu:v0.8.0",
         "sha-<12>",
         "linux/amd64",
         "pull requests build/smoke only",

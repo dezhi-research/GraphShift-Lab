@@ -16,19 +16,19 @@ Stage 8 publishes the CPU-only image to GitHub Container Registry. No local
 Python environment is needed:
 
 ```bash
-docker pull ghcr.io/dezhi-research/graphshift-lab:latest
+docker pull ghcr.io/dezhi-research/graphshift-lab-cpu:latest
 docker run --rm --name graphshift-lab --publish 8501:8501 \
-  ghcr.io/dezhi-research/graphshift-lab:latest
+  ghcr.io/dezhi-research/graphshift-lab-cpu:latest
 ```
 
 Available tags:
 
-- `ghcr.io/dezhi-research/graphshift-lab:latest`
-- `ghcr.io/dezhi-research/graphshift-lab:v0.8.0`
-- `ghcr.io/dezhi-research/graphshift-lab:sha-<12>` (immutable commit tag)
+- `ghcr.io/dezhi-research/graphshift-lab-cpu:latest`
+- `ghcr.io/dezhi-research/graphshift-lab-cpu:v0.8.0`
+- `ghcr.io/dezhi-research/graphshift-lab-cpu:sha-<12>` (immutable commit tag)
 
 The image is **linux/amd64** CPU-only (built on `ubuntu-latest`). Package page:
-<https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab>.
+<https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab-cpu>.
 To update an existing local tag, run `docker pull ...:latest` again. The public
 image is the same Dockerfile described below; no hosted Streamlit URL is
 implied by publishing a container image.

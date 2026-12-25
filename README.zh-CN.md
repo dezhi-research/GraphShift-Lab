@@ -9,7 +9,7 @@
 [![CI](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml)
 [![Container](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml)
 [![Release v0.8.0](https://img.shields.io/badge/release-v0.8.0-0F766E)](https://github.com/dezhi-research/GraphShift-Lab/releases/tag/v0.8.0)
-[![GHCR image](https://img.shields.io/badge/GHCR-graphshift--lab-2496ED?logo=docker&logoColor=white)](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab)
+[![GHCR image](https://img.shields.io/badge/GHCR-graphshift--lab--cpu-2496ED?logo=docker&logoColor=white)](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab-cpu)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
@@ -56,13 +56,13 @@ GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台�
 Stage 8 把可部署版本真正发布出来，开发者无需先克隆仓库或安装 Python 即可拉取镜像：
 
 ```bash
-docker pull ghcr.io/dezhi-research/graphshift-lab:latest
+docker pull ghcr.io/dezhi-research/graphshift-lab-cpu:latest
 docker run --rm --name graphshift-lab --publish 8501:8501 \
-  ghcr.io/dezhi-research/graphshift-lab:latest
+  ghcr.io/dezhi-research/graphshift-lab-cpu:latest
 ```
 
 已发布标签：`latest`、`v0.8.0`、`sha-<12>`（不可变提交标签）；镜像为 **linux/amd64** CPU-only。
-GHCR 包页：<https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab>。
+GHCR 包页：<https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab-cpu>。
 
 GitHub Actions **Container** 工作流只有在 `main` 上的 push 或手动触发、且在容器健康接口/HTTP 200/import 冒烟测试通过后，
 才使用 `GITHUB_TOKEN` 登录 GHCR 并推送；Pull Request 只构建和冒烟，不会发布镜像。
@@ -103,9 +103,9 @@ Stage 7 增加了可复现的 CPU-only 部署包，Stage 8 将构建好的镜像
 
 ```bash
 # 直接拉取公开镜像
-docker pull ghcr.io/dezhi-research/graphshift-lab:latest
+docker pull ghcr.io/dezhi-research/graphshift-lab-cpu:latest
 docker run --rm --name graphshift-lab --publish 8501:8501 \
-  ghcr.io/dezhi-research/graphshift-lab:latest
+  ghcr.io/dezhi-research/graphshift-lab-cpu:latest
 ```
 
 也可以从源码本地构建：
@@ -465,6 +465,7 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 - Stage 4/5 只支持无向、静态节点特征的合成时序边事件流；Stage 5 不是 TGN/TGAT 类时序记忆网络，也不覆盖真实事件日志或生产预测。
 - Temporal lab 中的目标域监督参考模型不是适应方法；跨域 ROC-AUC gap 只是单个合成切分的描述性量，不是显著性检验或泛化结论。
 - Stage 5 默认 seed 42 的神经源域迁移 target-test ROC-AUC 为 0.4996 ± 0.0101，低于 Stage 4 的 0.6862；这是该小型合成设置下的负结果，不是对神经模型的普遍结论。
+- CPU/BLAS 浮点差异可能使神经指标的最后几位在不同系统上略有不同；上面的 Stage 5 数值来自 Windows 验证运行，Linux CI 的目标监督参考均值/标准差有细微差异。测试验证指标不变量，而不是钉死特定操作系统的神经浮点数。
 - 直达链接与一键启动只适用于本地 `.venv` + 本地 Streamlit 服务；公网 URL 需要额外托管配置，当前未实现。
 - 本地验证环境没有 Docker，因此没有在本机执行 `docker build`；容器构建与冒烟测试由 GitHub Actions runner 验证。Streamlit Community Cloud 需要托管账号登录，尚未配置或验证。
 - 公开发布的 GHCR 镜像只构建 `linux/amd64`；没有 Docker Hub 镜像、多架构镜像、签名溯源或公网 Streamlit 演示。GHCR 镜像由 `main` 发布，Pull Request 不会推送镜像。

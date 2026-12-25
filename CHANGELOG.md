@@ -8,7 +8,7 @@ versioning for the Python package and web app.
 ### Added
 
 - **Public CPU-only container image on GitHub Container Registry (GHCR):**
-  `ghcr.io/dezhi-research/graphshift-lab`, with `latest`, version (`v0.8.0`) and
+  `ghcr.io/dezhi-research/graphshift-lab-cpu`, with `latest`, version (`v0.8.0`) and
   `sha-<12>` tags. The Container workflow builds, smoke-tests, and publishes from
   `main`; pull requests build/smoke only.
 - **GitHub Release v0.8.0** with release notes and links to the image, deployment

@@ -15,6 +15,10 @@ def test_dockerfile_is_cpu_only_non_root_health_checked_and_env_port_aware() -> 
     assert "FROM python:3.11-slim" in dockerfile
     assert "torch==2.7.1" in dockerfile
     assert "download.pytorch.org/whl/cpu" in dockerfile
+    assert (
+        'org.opencontainers.image.source="https://github.com/dezhi-research/GraphShift-Lab"'
+        in dockerfile
+    )
     assert "requirements.txt" in dockerfile
     assert "EXPOSE 8501" in dockerfile
     assert "USER appuser" in dockerfile

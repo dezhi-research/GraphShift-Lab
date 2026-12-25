@@ -6,6 +6,8 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+from tests.helpers import assert_neural_metric_values
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -177,15 +179,17 @@ def test_chinese_neural_temporal_lab_metrics_and_negative_result() -> None:
     app = _app("zh", "pages/6_Neural_Temporal_Lab.py", timeout=300)
     assert not app.exception
     assert not app.error
-    assert [(metric.label, metric.value) for metric in app.metric[:7]] == [
-        ("时序种子数", "3"),
-        ("GCN 隐藏通道数", "16"),
-        ("每种子轮数", "80"),
-        ("训练快照数", "13"),
-        ("源域迁移 GCN · 目标 ROC-AUC", "0.4996 ± 0.0101"),
-        ("目标域监督 GCN · 目标 ROC-AUC", "0.6191 ± 0.0344"),
-        ("配对 ROC-AUC 差距", "+0.1194 ± 0.0278"),
+    assert [metric.label for metric in app.metric[:7]] == [
+        "时序种子数",
+        "GCN 隐藏通道数",
+        "每种子轮数",
+        "训练快照数",
+        "源域迁移 GCN · 目标 ROC-AUC",
+        "目标域监督 GCN · 目标 ROC-AUC",
+        "配对 ROC-AUC 差距",
     ]
+    assert [metric.value for metric in app.metric[:4]] == ["3", "16", "80", "13"]
+    assert_neural_metric_values([metric.value for metric in app.metric[4:7]])
     assert [frame.value.shape for frame in app.dataframe] == [(4, 6), (12, 8)]
     assert [expander.label for expander in app.expander] == [
         "查看神经时序协议与训练配置",

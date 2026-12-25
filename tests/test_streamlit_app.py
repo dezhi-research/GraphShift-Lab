@@ -6,6 +6,8 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+from tests.helpers import assert_neural_metric_values
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -216,15 +218,17 @@ def test_overview_quick_links_and_neural_temporal_lab_stage5() -> None:
     app.switch_page("pages/6_Neural_Temporal_Lab.py").run(timeout=180)
     assert not app.exception
     assert not app.error
-    assert [(metric.label, metric.value) for metric in app.metric] == [
-        ("Temporal seeds", "3"),
-        ("GCN hidden channels", "16"),
-        ("Epochs per seed", "80"),
-        ("Train snapshots", "13"),
-        ("Source-transfer GCN · target ROC-AUC", "0.4996 ± 0.0101"),
-        ("Target-supervised GCN · target ROC-AUC", "0.6191 ± 0.0344"),
-        ("Paired ROC-AUC gap", "+0.1194 ± 0.0278"),
+    assert [metric.label for metric in app.metric] == [
+        "Temporal seeds",
+        "GCN hidden channels",
+        "Epochs per seed",
+        "Train snapshots",
+        "Source-transfer GCN · target ROC-AUC",
+        "Target-supervised GCN · target ROC-AUC",
+        "Paired ROC-AUC gap",
     ]
+    assert [metric.value for metric in app.metric[:4]] == ["3", "16", "80", "13"]
+    assert_neural_metric_values([metric.value for metric in app.metric[4:7]])
     assert [frame.value.shape for frame in app.dataframe] == [(4, 6), (12, 8)]
     assert [expander.label for expander in app.expander] == [
         "Inspect neural temporal protocol and training config",
