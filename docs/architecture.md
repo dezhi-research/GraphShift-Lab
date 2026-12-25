@@ -14,7 +14,9 @@ descriptive transfer diagnostics, and the Adaptation lab. Stage 4 adds causal
 dynamic link prediction in the Temporal lab. Stage 5 adds a snapshot Temporal
 GCN, Neural temporal lab, and direct lab links / one-click local launch. Stage 6
 adds an English / 简体中文 interface toggle, localized charts/methodology and
-query-parameter language selection.
+query-parameter language selection. Stage 7 adds CPU-only Docker packaging,
+Compose, a stdlib container health check, deployment documentation and hosted
+container CI (build, Streamlit health, HTTP 200 and import smoke tests).
 
 ## Module map
 
@@ -267,8 +269,9 @@ Methodology, README and the record state this negative result explicitly.
 ## Extension points
 
 Richer diagnostics can use `graphshift/diagnosis/`. TGN/TGAT-style temporal
-memory networks, real timestamped event streams, public hosting, external/PyGDA
-adapters, significance testing of transfer, and extra encoders remain planned
-and must preserve current label-isolation and protocol rules. Stage 5 currently
-implements only a fixed-budget snapshot Temporal GCN; no general neural
-superiority or public hosted URL is claimed.
+memory networks, real timestamped event streams, a managed public hosted URL,
+external/PyGDA adapters, significance testing of transfer, and extra encoders
+remain planned and must preserve current label-isolation and protocol rules.
+Stage 5 currently implements only a fixed-budget snapshot Temporal GCN; no
+general neural superiority is claimed. Stage 7 provides portable deployment
+artifacts, not a public hosted Streamlit URL.

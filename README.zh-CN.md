@@ -7,24 +7,25 @@
 **观察 · 偏移 · 适应 · 预测 · 解释**
 
 [![CI](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml)
+[![Container](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Tests 270 passed](https://img.shields.io/badge/tests-270%20passed-success)](https://github.com/dezhi-research/GraphShift-Lab)
+[![Tests 275 passed](https://img.shields.io/badge/tests-275%20passed-success)](https://github.com/dezhi-research/GraphShift-Lab)
 [![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
 [![UI English / 简体中文](https://img.shields.io/badge/UI-English%20%2F%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0F766E)](#stage-6中英双语网页)
 
-[English](README.md) · **简体中文** · [快速开始](#快速开始网页版) · [Stage 6 双语](#stage-6中英双语网页)
+[English](README.md) · **简体中文** · [快速开始](#快速开始网页版) · [Stage 6 双语](#stage-6中英双语网页) · [Docker 部署](#docker-部署stage-7)
 
 <img src="docs/images/neural-temporal-lab-zh.png" alt="中文 Neural temporal lab：Temporal GCN 指标与负结果提示" width="94%" />
 
-**六个阶段、一个浏览器工作台、无需 GPU。**  
-从图域诊断、受控偏移、GCN 域适应，到因果时序链接预测、神经时序模型，以及完整的
-English / 简体中文界面。
+**七个阶段、一个浏览器工作台、无需 GPU。**  
+从图域诊断、受控偏移、GCN 域适应，到因果时序链接预测、神经时序模型、完整的
+English / 简体中文界面，以及可复现的 CPU-only Docker 部署包。
 
 </div>
 
-GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**本阶段（Stage 6，v0.6.0）以网页版为主要使用方式**，并且**整个网页界面支持 English / 简体中文即时切换**：
+GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**本阶段（Stage 7，v0.7.0）以网页版为主要使用方式**，整个网页界面支持 English / 简体中文即时切换，并提供 CPU-only Docker / Compose 部署与容器 CI：
 
 - **Overview**：并排查看源域 / 目标域图，检查完整图统计、交互式结构和度/类别分布。
 - **Shift lab**：用可控配方修改目标域特征、边和标签，查看偏移摘要及非神经基线结果。
@@ -39,7 +40,8 @@ GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台�
 - **泄漏隔离是一等设计约束**：目标域测试标签不参与拟合/选参；时序特征只看预测时间之前的历史；
 - **诚实的科研表达**：Stage 5 默认神经模型没有超过 Stage 4 基线，我们把这个负结果放在网页、方法论和文档里；
 - **网页优先 + 双语**：6 个页面、侧栏语言切换、`?lang=zh` 可收藏链接、直达实验链接、Windows 一键启动；
-- **CPU 离线可复现**：270 个离线测试通过、Ruff 检查、精确随机种子、配置与 JSON 记录；
+- **CPU 离线可复现**：275 个离线测试通过、Ruff 检查、精确随机种子、配置与 JSON 记录；
+- **可部署**：CPU-only Dockerfile、非 root 用户、健康检查、Compose、GitHub Actions 容器构建与 HTTP/import 冒烟测试；
 - **开源 MIT**：模块化代码与清晰扩展点，适合教学、实验原型与进一步研究。
 
 默认 Synthetic Source / Synthetic Target 数据对可完全离线使用。网页默认不依赖 CUDA 或 PyGDA；Stage 3 的 PyGDA / 外部适应算法适配器尚未集成，当前实现的是项目内置的两层 GCN 与 CORAL-GCN。Stage 4/5 使用独立的时间域数据对，不替代侧栏的静态节点分类数据集选择。Stage 5 默认合成切分上的神经源域迁移结果**没有超过 Stage 4 的 pair-logistic 基线**，页面和 README 都明确标为负结果。
@@ -67,6 +69,31 @@ http://127.0.0.1:8501/?lab=neural&lang=zh&seed=42
 </p>
 
 更完整的英文介绍、徽章、亮点、Stage 对照表与精选结果见 [English README](README.md)；本页仍以中文网页操作流程为主。
+
+## Docker 部署（Stage 7）
+
+Stage 7 增加了可复现的 CPU-only 部署包。默认合成演示不需要任何密钥、上传数据或 GPU：
+
+```bash
+docker build --tag graphshift-lab:local .
+docker run --rm --name graphshift-lab --publish 8501:8501 graphshift-lab:local
+```
+
+打开 `http://127.0.0.1:8501/`，或直接访问 `http://127.0.0.1:8501/?lab=neural&lang=zh&seed=42`。
+也可以用 Compose：
+
+```bash
+docker compose up --build
+```
+
+镜像使用 Python 3.11 slim，先安装 CPU-only PyTorch 2.7.1 固定版本，再装其余 pinned requirements；
+以非 root `appuser` 运行，支持自定义 `PORT`，并通过 `/_stcore/health` 做健康检查。
+GitHub Actions 的 **Container** 工作流会构建镜像、启动容器、等待健康接口返回 `ok` 与 HTTP 200、
+在镜像内检查 `streamlit`/`torch` 导入与双语消息目录，然后清理容器。
+
+完整部署说明见 [docs/deployment.md](docs/deployment.md)：包括 Docker、Compose、Streamlit Community Cloud
+和轻量 CPU VM/容器主机。**当前没有公网托管的 Streamlit URL**——公开仓库和可移植部署包不等于已经部署上线；
+创建公网链接需要托管账号或服务器。本机验证环境没有 Docker，镜像构建与冒烟测试由 GitHub Actions 托管 runner 验证。
 
 ## 快速开始（网页版）
 
@@ -254,7 +281,7 @@ Shift lab 的评估协议是“源域训练/源域验证选参，目标域验证
 
 ![Temporal lab：链接预测汇总表、模型选择记录与解释边界](docs/images/temporal-lab-results.png)
 
-默认配置（v0.6.0 下复跑一致）一次实际运行：
+默认配置（v0.7.0 下复跑一致）一次实际运行：
 
 | 预测器 | target-test ROC-AUC | target-test Average Precision |
 | --- | ---: | ---: |
@@ -382,7 +409,7 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 .\.venv\Scripts\python.exe -m pytest -m network -q
 ```
 
-更完整的阶段验证记录、环境版本与测试覆盖清单见 [English README](README.md)。最终离线测试 **270 passed, 3 skipped**，真实 Planetoid 测试 **3 passed**，Ruff 与格式检查通过。GitHub Actions 配置位于 `.github/workflows/ci.yml`；当前仓库已公开：`dezhi-research/GraphShift-Lab`。本地直达链接和 `Open-GraphShift-Lab.cmd` 仍依赖本机 `.venv` 与本地 Streamlit 服务，不是公网托管；GitHub 托管的 Actions 结果不在此处声称已验证。
+更完整的阶段验证记录、环境版本与测试覆盖清单见 [English README](README.md)。最终离线测试 **275 passed, 3 skipped**，真实 Planetoid 测试 **3 passed**，Ruff 与格式检查通过。GitHub Actions 配置位于 `.github/workflows/ci.yml` 与 `.github/workflows/docker.yml`；当前仓库已公开：`dezhi-research/GraphShift-Lab`。本地直达链接和 `Open-GraphShift-Lab.cmd` 仍依赖本机 `.venv` 与本地 Streamlit 服务，不是公网托管；Docker 镜像由 GitHub Actions 构建并冒烟测试，当前没有托管方提供的公网 URL。
 
 ## 当前范围与限制
 
@@ -392,7 +419,8 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 - **Stage 4**：共享节点合成时序域、严格时间划分、因果 pair features、时序链接预测基线/迁移模型/目标域监督参考、Temporal lab、JSON 记录。
 - **Stage 5**：snapshot Temporal GCN（两层 GCNConv + 因果 pair-feature 融合 MLP 解码器）、多种子固定预算训练、目标域监督神经参考、Neural temporal lab、明确的默认负结果、直达链接与一键启动。
 - **Stage 6**：English / 简体中文全网页切换、`&lang=zh` URL 固定、中文图表/方法论、宣传型双语文档、仓库公开。
-- **Planned**：PyGDA / 外部适应算法适配器、TGN/TGAT 类时序记忆网络、真实事件流验证、公网托管、更丰富的迁移诊断与显著性分析。
+- **Stage 7**：CPU-only Dockerfile、Compose、stdlib 容器健康检查、GitHub Actions Container 构建 + HTTP/import 冒烟测试、双部署指南。
+- **Planned**：PyGDA / 外部适应算法适配器、TGN/TGAT 类时序记忆网络、真实事件流验证、托管服务的公网演示 URL、更丰富的迁移诊断与显著性分析。
 - 迁移诊断只是固定 margin 的配对均值差分类，不是显著性或因果结论。
 - 当前 CORAL-GCN 只做二阶特征协方差对齐；没有领域判别器、伪标签、目标域监督微调或其他适应策略。
 - GCN/CORAL-GCN 只支持无向、无存储自环的图契约；有向图统计仍可用，但不能进入 Adaptation lab。
@@ -400,6 +428,7 @@ $env:GRAPHSHIFT_RAW_DIR = "data/raw"   # 可选：使用已下载到本地的官
 - Temporal lab 中的目标域监督参考模型不是适应方法；跨域 ROC-AUC gap 只是单个合成切分的描述性量，不是显著性检验或泛化结论。
 - Stage 5 默认 seed 42 的神经源域迁移 target-test ROC-AUC 为 0.4996 ± 0.0101，低于 Stage 4 的 0.6862；这是该小型合成设置下的负结果，不是对神经模型的普遍结论。
 - 直达链接与一键启动只适用于本地 `.venv` + 本地 Streamlit 服务；公网 URL 需要额外托管配置，当前未实现。
+- 本地验证环境没有 Docker，因此没有在本机执行 `docker build`；容器构建与冒烟测试由 GitHub Actions runner 验证。Streamlit Community Cloud 需要托管账号登录，尚未配置或验证。
 - 合成图最多 1,500 个节点；受控偏移与合成结果不代表真实世界分布偏移。
 - 网页支持 English / 简体中文；原始 JSON 字段、代码标识符、schema ID 与部分技术键名仍保留英文形式，新增文案如未同步更新双语目录/测试可能出现翻译漂移。
 - GPU 路径未实现；所有网页实验在 CPU 上运行。

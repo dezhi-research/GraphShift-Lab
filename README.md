@@ -7,10 +7,11 @@
 **Inspect. Shift. Adapt. Predict. Explain.**
 
 [![CI](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/ci.yml)
+[![Container](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Tests 270 passed](https://img.shields.io/badge/tests-270%20passed-success)](#testing-and-linting)
+[![Tests 275 passed](https://img.shields.io/badge/tests-275%20passed-success)](#testing-and-linting)
 [![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
 [![UI Bilingual](https://img.shields.io/badge/UI-English%20%2F%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0F766E)](#bilingual-web-interface)
 
@@ -18,10 +19,10 @@
 
 <img src="docs/images/neural-temporal-lab.png" alt="GraphShift-Lab Neural temporal lab with Temporal GCN metrics and negative-result callout" width="94%" />
 
-**Six stages, one browser workspace, zero GPU required.**  
+**Seven stages, one browser workspace, zero GPU required.**  
 From inspecting graph domains and applying controlled shifts to GCN adaptation,
-causal dynamic link prediction, neural temporal models, and a fully bilingual
-English / 简体中文 interface.
+causal dynamic link prediction, neural temporal models, a fully bilingual
+English / 简体中文 interface, and a CPU-only Docker deployment package.
 
 </div>
 
@@ -31,9 +32,12 @@ researchers, students, and engineers who want more than a single accuracy number
 you get the graph, the intervention, the baseline, the protocol, the calibration
 signal, the failure mode, and the reproducibility record in one place.
 
-**New in 0.6.0:** full **English / 简体中文** web UI with a sidebar language switch,
-bookmarkable `&lang=zh` links, bilingual documentation, Chinese charts and
-methodology, and a public-release README. The repository is now public.
+**New in 0.7.0:** a CPU-only **Dockerfile**, **Compose** service, container
+health check and **GitHub Actions Container CI** that builds the image and waits
+for a live Streamlit health response. [Deployment guide](docs/deployment.md) covers
+Docker, Streamlit Community Cloud and small CPU VMs. Stage 6's full **English /
+简体中文** UI, `&lang=zh` links, bilingual docs and charts remain included. The
+repository is public; a public hosted Streamlit URL is still not claimed.
 
 > **Research integrity is part of the product.** Stage 5 reports an explicit
 > negative result: its neural source-transfer Temporal GCN does **not** beat the
@@ -59,12 +63,12 @@ methodology, and a public-release README. The repository is now public.
   **English / 简体中文** switch that covers navigation, controls, charts, callouts,
   tables and methodology.
 - **CPU-first and reproducible.** Seeded synthetic data and CPU-only models work
-  offline; explicit seeds, isolated RNG state, typed configs, 270 passing
-  offline tests, Ruff checks and real Planetoid adapter tests are included.
+  offline; explicit seeds, isolated RNG state, typed configs, 275 passing
+offline tests, Ruff checks and real Planetoid adapter tests are included.
 - **Permission to explore.** MIT licensed, modular packages, documented
   extension points and a roadmap that names what is still *Planned*.
 
-## Six stages at a glance
+## Seven stages at a glance
 
 | Stage | Web lab | What it demonstrates | Headline result (default synthetic setup) |
 | --- | --- | --- | --- |
@@ -74,6 +78,7 @@ methodology, and a public-release README. The repository is now public.
 | **4 — Predict (causal)** | Temporal lab | Chronological link prediction with causal pair features and seeded negatives | Source-transfer temporal logistic target ROC-AUC 0.6862 vs target reference 0.6611 |
 | **5 — Predict (neural)** | Neural temporal lab | Snapshot Temporal GCN with causal pair-feature fusion, 3 seeds and explicit limits | Neural source transfer 0.4996 ± 0.0101 — **does not beat Stage 4 baseline** |
 | **6 — Share** | Bilingual web UI | English / 简体中文 switching, direct lab URLs, one-click launch, public documentation | Toggle in sidebar; `/?lab=neural&lang=zh&seed=42` |
+| **7 — Deploy** | CPU-only Docker · Compose · Container CI | Reproducible non-root image, `PORT` support, stdlib health check, image build + HTTP smoke workflow, deployment guide | `docker build -t graphshift-lab:local .` → `http://127.0.0.1:8501/` |
 
 > The table is a quick orientation, **not** a leaderboard. See
 > [Selected measured results](#selected-measured-results) for full metric names,
@@ -112,6 +117,10 @@ methodology, and a public-release README. The repository is now public.
 | Bilingual UI (English / 简体中文) | Implemented | Sidebar language switch, translated navigation / controls / charts / callouts / tables / methodology, `&lang=zh` URL pins Chinese |
 | Bilingual documentation | Implemented | Promotional English README, web-first Chinese guide, bilingual screenshot set |
 | Public repository release | Implemented | Public GitHub repository with topics, issue tracker, citation metadata and GitHub Actions CI configuration |
+| CPU-only Docker image | Implemented | `Dockerfile`: Python 3.11 slim, pinned CPU PyTorch wheel installed first, non-root `appuser`, `EXPOSE 8501`, `HEALTHCHECK`, env-aware `PORT`; `.dockerignore` hides dev/data surfaces |
+| Compose service | Implemented | `compose.yaml` builds the image, publishes `8501:8501`, mounts named `graphshift-data` volume for optional real-data caches, healthcheck + restart policy |
+| Container CI | Implemented | `.github/workflows/docker.yml`: build image → run container → wait for `/_stcore/health` + HTTP 200 → import/language smoke check → logs + cleanup |
+| Deployment guide | Implemented | Docker, Compose, Streamlit Community Cloud instructions and small CPU VM guidance in `docs/deployment.md`; honest no-public-URL boundary |
 | PyGDA / external adaptation adapters | **Planned** | Not integrated; Stage 3 implements only the in-house GCN and CORAL-GCN |
 | TGN / TGAT-style temporal memory networks | **Planned** | Stage 5 adds only a fixed-budget snapshot Temporal GCN with pair-feature fusion |
 | Real-world event-stream validation | **Planned** | No real timestamped event dataset or production forecasting claim |
@@ -122,9 +131,10 @@ experiment, not sufficient for positive transfer.
 
 ## Contents
 
-- [Why GraphShift-Lab?](#why-graphshift-lab) · [Six stages at a glance](#six-stages-at-a-glance)
+- [Why GraphShift-Lab?](#why-graphshift-lab) · [Seven stages at a glance](#seven-stages-at-a-glance)
 - [What is implemented](#what-is-implemented) · [Selected measured results](#selected-measured-results)
 - [Bilingual web interface](#bilingual-web-interface) · [Quick start](#quick-start) · [Direct lab links](#direct-lab-links)
+- [Deployment](#deployment) · [Container CI workflow](https://github.com/dezhi-research/GraphShift-Lab/actions/workflows/docker.yml)
 - [Graph and shift semantics](#graph-and-shift-semantics) · [Neural temporal link prediction (Stage 5)](#neural-temporal-link-prediction-stage-5) · [Reproducible CLI records](#reproducible-cli-records)
 - [Project architecture](#project-architecture) · [Testing and linting](#testing-and-linting) · [Research integrity](#research-integrity)
 - [Roadmap](#roadmap) · [Citation](#citation) · [License](#license)
@@ -180,7 +190,11 @@ switch is visible at the top of every sidebar.*
 GraphShift-Lab/
 ├── app.py                              # Streamlit entrypoint, shared sidebar, page navigation, ?seed handling
 ├── Open-GraphShift-Lab.cmd             # One-click Windows launcher (defaults to ?lab=neural)
+├── Dockerfile                          # CPU-only Stage 7 image: non-root, EXPOSE 8501, HEALTHCHECK, PORT
+├── compose.yaml                        # Docker Compose service with persistent optional data volume
+├── .dockerignore                       # Keeps local environments, tests, docs and data out of the image
 ├── scripts/open_lab.ps1                # Starts server if needed, waits for health, opens direct lab URL
+├── scripts/docker_healthcheck.py       # Stdlib-only container health probe for /_stcore/health
 ├── pages/
 │   ├── 0_Overview.py                   # Stage 1 source/target observational dashboard
 │   ├── 1_Domain_Compatibility.py       # Contract and compatibility details
@@ -247,11 +261,13 @@ GraphShift-Lab/
 │   └── stage5_neural_demo.py           # Offline Stage 5 neural temporal study example
 ├── tests/                              # Pytest suite
 ├── docs/architecture.md                # Data flow, invariants, extension points
+├── docs/deployment.md                  # Docker, Compose, Streamlit Cloud, small VM deployment guide
 ├── docs/images/                        # Screenshots captured from the running app
 ├── README.zh-CN.md                     # Chinese web-first user guide
 ├── CITATION.cff                        # Machine-readable citation metadata
 ├── assets/                             # Local CSS theme and SVG brand mark
 ├── .github/workflows/ci.yml            # Ruff + Pytest on Python 3.11
+├── .github/workflows/docker.yml        # Container build + health/HTTP/import smoke workflow
 ├── pyproject.toml / requirements.txt
 └── LICENSE                             # MIT
 ```
@@ -420,6 +436,42 @@ from the jsDelivr mirror. Those files were staged in the git-ignored
 through the repository. The repository itself continues to use standard PyG
 Planetoid URLs. Live Planetoid tests are opt-in and skipped by default; adapter
 behavior is covered offline by mocked Planetoid tensors and cache tests.
+
+## Deployment
+
+Stage 7 packages the app for reproducible CPU-only deployment. No hosting
+account, uploaded data, API key or GPU is needed for the default synthetic demo.
+
+### Docker in two commands
+
+```bash
+docker build --tag graphshift-lab:local .
+docker run --rm --name graphshift-lab --publish 8501:8501 graphshift-lab:local
+```
+
+Open <http://127.0.0.1:8501/> (or add `?lang=zh&lab=neural&seed=42`). The image
+uses Python 3.11 slim, installs the pinned CPU PyTorch wheel before the other
+requirements, runs as non-root `appuser`, supports a custom `PORT`, and exposes a
+`HEALTHCHECK` against `/_stcore/health`.
+
+Or use Compose (persists optional real-data caches in a named volume):
+
+```bash
+docker compose up --build
+```
+
+The GitHub Actions **Container** workflow (`.github/workflows/docker.yml`) builds
+the image, starts the container, waits for a healthy `/_stcore/health` plus HTTP
+200 root response, runs an import/bilingual smoke check inside the image, prints
+logs on failure, and always cleans up the container.
+
+**Deployment guide:** [docs/deployment.md](docs/deployment.md) covers Docker,
+Compose, Streamlit Community Cloud and small CPU VM/container hosts. A public
+hosted Streamlit URL is **not** included yet: creating one requires a hosting
+account or server, so the repository honestly distinguishes “public repo and
+portable package” from “live hosted demo”. Docker was not available in the local
+Windows verification VM; the build/smoke path is verified in hosted GitHub
+Actions instead.
 
 ## Controlled shifts and evaluation
 
@@ -920,6 +972,10 @@ Stage 6 tests cover English/Chinese catalog completeness, sidebar language
 toggle, Chinese Overview / Methodology / Shift / Adaptation / Temporal/ Neural
 temporal lab rendering, translated charts/controls/tables, and `localize`
 fallback behavior.
+Stage 7 tests cover the Dockerfile's CPU install, non-root user, health and
+`PORT` contract, `.dockerignore`, Compose service/volume, Container workflow
+smoke gates, deployment guide claims and the stdlib container healthcheck
+against an ephemeral HTTP server.
 
 Live Planetoid tests are opt-in because they download real data:
 
@@ -938,14 +994,14 @@ GitHub Actions (`.github/workflows/ci.yml`) runs Ruff lint/format checks and
 the offline Pytest suite on Python 3.11 with CPU PyTorch. It does not run the
 network-marked tests.
 
-### Stage 6 verification record
+### Stage 7 verification record
 
 Verified before delivery on Windows 10 with Python 3.11.18, CPU-only PyTorch
 2.7.1, and the pinned direct dependencies:
 
 - `ruff check .` — all checks passed.
 - `ruff format --check .` — all project files formatted.
-- `pytest -q` — **270 passed, 3 skipped**; the skips are the opt-in live
+- `pytest -q` — **275 passed, 3 skipped**; the skips are the opt-in live
   Planetoid tests.
 - Live adapter tests — **3 passed** for real Cora, CiteSeer, and PubMed raw
   files staged from the official Planetoid mirror and processed by PyG.
@@ -961,6 +1017,10 @@ Verified before delivery on Windows 10 with Python 3.11.18, CPU-only PyTorch
   launch row, the **English → 简体中文** sidebar toggle, Chinese navigation and
   page content, `&lang=zh` direct links, inspection expanders, results tables,
   navigation/state retention, and the incompatible-pair guard.
+- Container workflow — GitHub Actions builds the CPU-only image, starts the
+  container, waits for `/_stcore/health` + HTTP 200, runs the import/bilingual
+  smoke check, and removes the container. Local Docker is not installed in the
+  Windows verification VM; the hosted container result is the evidence.
 - `pip check` — no broken requirements.
 
 These checks validate the software path and the stated controlled simulations
@@ -977,12 +1037,13 @@ claim.
 | **Stage 4** | **Implemented in this repository** | Shared-node synthetic temporal domains, strict chronological causal splits, temporal pair features and negative sampling, source-transfer temporal logistic and target-supervised reference, Temporal lab and JSON record |
 | **Stage 5** | **Implemented in this repository** | Causal snapshot Temporal GCN with pair-feature fusion, fixed-budget seeds, source-transfer + target-supervised neural reference, mean ± std aggregates, Neural temporal lab, negative-result record |
 | **Stage 6** | **Implemented in this repository** | English / 简体中文 web UI switch, translated controls/charts/callouts/methodology, `&lang=zh` URL support, promotional bilingual README, public repository release |
+| **Stage 7** | **Implemented in this repository** | CPU-only Dockerfile, Compose service, stdlib container healthcheck, GitHub Actions Container build/HTTP/import smoke workflow, bilingual deployment guide and local/portable launch paths |
 
 PyGDA or external adaptation adapters, TGN/TGAT-style temporal memory networks,
-real-world event-stream validation, public hosted Streamlit deployment, and
+real-world event-stream validation, a managed public hosted Streamlit URL, and
 statistical significance testing of transfer remain **Planned** and are not
-implemented. Direct links work against a locally running server; no public
-hosted URL is claimed.
+implemented. Direct links work against a locally running server; Docker and
+deployment files are provided, but no public hosted URL is claimed.
 
 ## Known limitations
 
@@ -1012,6 +1073,13 @@ hosted URL is claimed.
 - The one-click launcher and direct links require the local `.venv` and a
   running local Streamlit server. They are not a public hosted deployment;
   setting up a hosted URL needs an external hosting account/configuration.
+- Docker is not installed in the local Windows verification VM, so the image is
+  built and smoke-tested by the hosted GitHub Actions **Container** workflow;
+  local `docker build` was not executed here. The image is CPU-only; GPU models
+  and multi-user production hardening are out of scope.
+- Streamlit Community Cloud instructions require a hosting-account sign-in and
+  are not configured or verified in this release. There is no maintainer-owned
+  public demo URL yet.
 - The synthetic generator supports simple graphs with at most 1,500 nodes and
   enumerates candidate node pairs in memory. Edge/label operators reject
   impossible requests (e.g. adding more non-edges than exist) with descriptive
@@ -1065,7 +1133,7 @@ please cite the repository:
   author = {GraphShift-Lab Contributors},
   year   = {2026},
   url    = {https://github.com/dezhi-research/GraphShift-Lab},
-  note   = {MIT licensed research software, version 0.6.0}
+  note   = {MIT licensed research software, version 0.7.0}
 }
 ```
 

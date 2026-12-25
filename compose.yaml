@@ -1,0 +1,22 @@
+services:
+  graphshift-lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: graphshift-lab:local
+    ports:
+      - "8501:8501"
+    environment:
+      PORT: "8501"
+    volumes:
+      - graphshift-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "scripts/docker_healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  graphshift-data:

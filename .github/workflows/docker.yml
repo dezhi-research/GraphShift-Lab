@@ -1,0 +1,52 @@
+name: Container
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build CPU-only image
+        run: docker build --tag graphshift-lab:ci .
+
+      - name: Start container
+        run: docker run --detach --name graphshift-lab-ci --publish 8501:8501 graphshift-lab:ci
+
+      - name: Wait for Streamlit health and verify HTTP
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error http://127.0.0.1:8501/_stcore/health | grep -qi ok; then
+              echo "GraphShift-Lab container is healthy"
+              test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8501/)" = "200"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs graphshift-lab-ci
+          exit 1
+
+      - name: Smoke-test imports and localization inside the image
+        run: |
+          docker exec graphshift-lab-ci python -c "from graphshift.i18n import TRANSLATIONS; print('bilingual_keys', len(TRANSLATIONS['en']), len(TRANSLATIONS['zh'])); import streamlit, torch; print('streamlit', streamlit.__version__, 'torch', torch.__version__)"
+
+      - name: Show container status and logs
+        if: always()
+        run: |
+          docker ps -a
+          docker logs graphshift-lab-ci || true
+
+      - name: Stop container
+        if: always()
+        run: docker rm --force graphshift-lab-ci || true
