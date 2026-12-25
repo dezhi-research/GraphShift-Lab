@@ -22,7 +22,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Controls synthetic generation, subgraph sampling, and graph layout."
         ),
         "sidebar.status": (
-            "Stage 7 · English / 简体中文. Docker-ready, CPU-first and no PyGDA install. "
+            "Stage 8 · English / 简体中文. Published on GHCR, CPU-first and no PyGDA install. "
             "Default synthetic pairs and direct lab links work offline."
         ),
         "hero.kicker": "GRAPH DISTRIBUTION SHIFT · INTERACTIVE LABORATORY",
@@ -36,7 +36,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "temporal and neural temporal link prediction through a bilingual web-first "
             "workspace with direct lab links."
         ),
-        "hero.pill.stage": "Stage 7 · Deployable bilingual labs",
+        "hero.pill.stage": "Stage 8 · Bilingual · Published on GHCR",
         "hero.pill.baselines": "Temporal GCN + direct lab links",
         "hero.pill.cpu": "CPU-first",
         "section.snapshot.eyebrow": "01 / SNAPSHOT",
@@ -129,7 +129,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "sidebar.seed": "随机种子",
         "sidebar.seed_help": "控制合成数据生成、子图采样与图布局。",
         "sidebar.status": (
-            "Stage 7 · 中英双语 · 可 Docker 部署。CPU 运行，无需安装 PyGDA。"
+            "Stage 8 · 中英双语 · GHCR 镜像已发布。CPU 运行，无需安装 PyGDA。"
             "默认合成数据对与直达实验链接均可离线使用。"
         ),
         "hero.kicker": "图分布偏移 · 交互式实验平台",
@@ -140,7 +140,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "适应诊断，并评估因果时序与神经时序链接预测。支持 English / 简体中文切换，"
             "页面内提供直达各实验的链接。"
         ),
-        "hero.pill.stage": "Stage 7 · 可部署的中英双语实验平台",
+        "hero.pill.stage": "Stage 8 · 中英双语 · GHCR 镜像已发布",
         "hero.pill.baselines": "Temporal GCN + 直达实验链接",
         "hero.pill.cpu": "优先 CPU",
         "section.snapshot.eyebrow": "01 / 域快照",

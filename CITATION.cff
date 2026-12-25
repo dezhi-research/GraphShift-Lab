@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If GraphShift-Lab is useful in teaching, a report, or a research prototype, please cite this repository."
 title: "GraphShift-Lab: An Interactive Laboratory for Graph Distribution Shift and Domain Adaptation"
 type: software
-version: 0.7.0
+version: 0.8.0
 date-released: "2026-12-25"
 license: MIT
 url: "https://github.com/dezhi-research/GraphShift-Lab"

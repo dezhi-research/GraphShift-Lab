@@ -17,6 +17,10 @@ adds an English / 简体中文 interface toggle, localized charts/methodology an
 query-parameter language selection. Stage 7 adds CPU-only Docker packaging,
 Compose, a stdlib container health check, deployment documentation and hosted
 container CI (build, Streamlit health, HTTP 200 and import smoke tests).
+Stage 8 publishes the verified CPU-only image to GHCR on `main`, adds a GitHub
+Release/changelog, and contributes community and security documentation. The
+publish step is gated after the same health/HTTP/import checks and is skipped on
+pull requests.
 
 ## Module map
 

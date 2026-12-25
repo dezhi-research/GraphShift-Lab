@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest a model, protocol, lab, translation, or usability improvement.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GraphShift-Lab values careful protocols and honest evaluation. Please describe the problem and how your idea preserves target-test isolation and proportionate claims.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or research question
+      description: What would you like GraphShift-Lab to make easier or more informative?
+      placeholder: "For example: I want to compare a temporal memory model against the Stage 4 baseline..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution or experiment
+      description: Describe the model/protocol/UI change and expected inputs/outputs.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Models and protocols
+        - Web labs and UX
+        - English / 简体中文 localization
+        - Documentation and examples
+        - Deployment and CI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Evaluation plan and integrity checks
+      description: What baselines, seeds, metrics, and leakage guards should be used? What could go wrong?
+      placeholder: "Source-only baseline, fixed budget, report negative results, target-test labels read after all fits..."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: This is a feature request, not a security vulnerability.
+          required: true
+        - label: I have checked the README / Methodology / roadmap for existing scope.
+          required: true
