@@ -113,8 +113,8 @@ def test_changelog_and_readmes_describe_public_distribution_and_release() -> Non
     for phrase in (
         "ghcr.io/dezhi-research/graphshift-lab:latest",
         "releases/tag/v0.8.0",
-        "Eight stages at a glance",
-        "Stage 8",
+        "docs/experiment-guide.md",
+        "`v0.8.0`",
         "CONTRIBUTING.md",
         "SECURITY.md",
         "CHANGELOG.md",
@@ -125,7 +125,7 @@ def test_changelog_and_readmes_describe_public_distribution_and_release() -> Non
     for phrase in (
         "ghcr.io/dezhi-research/graphshift-lab:latest",
         "releases/tag/v0.8.0",
-        "Stage 8",
+        "`v0.8.0`",
         "CONTRIBUTING.md",
         "CHANGELOG.md",
     ):
