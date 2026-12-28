@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import random
 from dataclasses import dataclass
 
 import numpy as np
@@ -11,7 +10,7 @@ import torch
 import torch.nn.functional as F
 from torch_geometric.nn import GCNConv
 
-from graphshift.seeding import validate_seed
+from graphshift.seeding import isolated_training_seed, validate_seed
 from graphshift.temporal.examples import TemporalExamples
 from graphshift.temporal.graphs import TemporalGraph, validate_temporal_graph
 
@@ -262,10 +261,7 @@ def fit_temporal_gcn(
     else:
         normalized_pair_features = None
     groups = _snapshot_groups(graph, examples, pair_features=normalized_pair_features)
-    torch_state = torch.random.get_rng_state().clone()
-    python_state = random.getstate()
-    try:
-        torch.manual_seed(seed)
+    with isolated_training_seed(seed):
         model = TemporalGCNLinkModel(
             graph.spec.num_features,
             hidden_channels=config.hidden_channels,
@@ -304,9 +300,6 @@ def fit_temporal_gcn(
             pair_feature_mean=pair_feature_mean,
             pair_feature_std=pair_feature_std,
         )
-    finally:
-        torch.random.set_rng_state(torch_state)
-        random.setstate(python_state)
 
 
 def predict_temporal_gcn(

@@ -244,12 +244,30 @@ Methodology, README and the record state this negative result explicitly.
 `configs/stage5.json`, `experiments/run_stage5_neural.py`, and
 `pages/6_Neural_Temporal_Lab.py` expose the study.
 
+## Stage 9 shared-sample benchmark
+
+`temporal/examples.py` now exposes one sampler and an audit per timestamp.
+The original builder calls it with the Legacy strategy and strict shortages.
+`temporal/edgebank.py` assigns binary scores from the last interaction before
+each cutoff. `temporal/benchmark.py` fits one set of predictors on the fixed
+training samples for each supervision regime. It passes the same target
+example objects by strategy and slice to each predictor. Evaluation and
+aggregation happen after fitting. The report carries ordered row digests,
+sample coverage, missing-metric reasons, and paired differences.
+
+Both Streamlit temporal pages use `temporal/benchmark_ui.py` to render the
+benchmark under an explicit protocol choice. The CLI and UI share the backend
+and its JSON schema. The original Stage 4 and 5 studies retain their report
+schemas. See the [protocol and experiment](experiments/stage9.md) for exact
+candidate pools, budgets and interpretation.
+
 ## Reproducibility and isolation
 
 - Seeds are validated integers in `[0, 2_147_483_647]`, explicit across sidebar,
   configs, CLIs, shift recipes, GCN/CORAL training, and public functions.
 - Synthetic generation, shifts, sampling, and GCN training use local seeded RNG
-  state; global RNG state is restored/unchanged after public experiments.
+  state. CPU training that uses global RNGs guards their state with a shared
+  lock and restores it before returning.
 - Normalized graph tensors live under `data/cache/v2/` with atomic replacement.
   Downloaded datasets, if any, live under `data/raw/` and are git-ignored.
 - Stage 1 audit records config, runtime, provenance, full statistics,

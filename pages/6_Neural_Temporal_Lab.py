@@ -16,6 +16,7 @@ from graphshift.temporal import (
     load_stage5_config,
     run_stage5_study,
 )
+from graphshift.temporal.benchmark_ui import render_stage9, use_stage9
 from graphshift.ui import (
     ROOT,
     get_workspace_selection,
@@ -109,6 +110,10 @@ def main() -> None:
     base_config = load_config(ROOT / "configs" / "stage1.json")
     selection = get_workspace_selection(base_config)
     render_back_link()
+    if use_stage9("neural_temporal", 5):
+        render_stage9(selection.seed, "neural_temporal")
+        render_footer()
+        return
     render_page_header(
         localize("STAGE 5 / NEURAL TEMPORAL LINK PREDICTION", "STAGE 5 / 神经时序链接预测"),
         localize("Neural temporal lab", "神经时序实验室"),

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import random
 from dataclasses import dataclass
 
 import torch
@@ -12,7 +11,7 @@ from torch import nn
 from torch_geometric.data import Data
 from torch_geometric.nn import GCNConv
 
-from graphshift.seeding import validate_seed
+from graphshift.seeding import isolated_training_seed, validate_seed
 
 SOURCE_ONLY_GCN = "source_only_gcn"
 CORAL_GCN = "coral_gcn"
@@ -222,10 +221,7 @@ def fit_gcn(
     source_edge_index = source.edge_index.detach().to(device="cpu", dtype=torch.long)
     target_edge_index = target_edge_index.detach().to(device="cpu", dtype=torch.long)
 
-    python_state = random.getstate()
-    rng_state = torch.random.get_rng_state().clone()
-    try:
-        torch.manual_seed(seed)
+    with isolated_training_seed(seed):
         model = GCNEncoder(
             source_x_norm.shape[1],
             config.hidden_channels,
@@ -259,9 +255,6 @@ def fit_gcn(
         with torch.no_grad():
             source_logits_out = model(source_x_norm, source_edge_index).detach().cpu()
             target_logits_out = model(target_x_norm, target_edge_index).detach().cpu()
-    finally:
-        torch.random.set_rng_state(rng_state)
-        random.setstate(python_state)
 
     return SeedRun(
         algorithm=algorithm,

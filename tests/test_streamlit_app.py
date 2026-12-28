@@ -250,3 +250,37 @@ def test_overview_quick_links_and_neural_temporal_lab_stage5() -> None:
     assert "Stage 5 negative result: neural model does not beat the Stage 4 baseline" in markdown
     assert "significance test" in normalized_markdown
     assert "not a TGN/TGAT-style memory network" in normalized_markdown
+
+
+def test_stage9_benchmark_runs_from_temporal_lab_in_english_and_neural_lab_in_chinese() -> None:
+    app = _overview().switch_page("pages/5_Temporal_Lab.py").run(timeout=120)
+    app.selectbox(key="temporal_protocol").set_value(9).run()
+    app.text_input[0].set_value("7")
+    next(button for button in app.button if button.label == "Run Stage 9 benchmark").click()
+    app.run(timeout=120)
+    assert not app.exception and not app.error
+    assert len(app.get("plotly_chart")) == 3
+    assert len(app.dataframe[0].value) == 15
+    assert set(app.dataframe[0].value["Model"]) == {
+        "Temporal Logistic",
+        "EdgeBank",
+        "Pair-feature MLP",
+        "Temporal GCN Only",
+        "Temporal GCN + Pair Features",
+    }
+    app.selectbox(key="temporal_strategy").set_value("historical").run()
+    coverage = app.dataframe[1].value.set_index("Slice")
+    assert coverage.loc["New pairs", "Class coverage"] == "Single class"
+    assert coverage.loc["New pairs", "Negatives"] == 0
+
+    app = AppTest.from_file(ROOT / "app.py", default_timeout=120)
+    app.session_state["gs_language"] = "zh"
+    app.run().switch_page("pages/6_Neural_Temporal_Lab.py").run(timeout=180)
+    app.selectbox(key="neural_temporal_protocol").set_value(9).run()
+    app.text_input[0].set_value("7")
+    next(button for button in app.button if button.label == "运行 Stage 9 基准").click()
+    app.run(timeout=120)
+    assert not app.exception and not app.error
+    assert len(app.get("plotly_chart")) == 3
+    assert "新边与重复边" in [block.value for block in app.subheader]
+    assert "模型消融" in [block.value for block in app.subheader]

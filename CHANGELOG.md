@@ -3,6 +3,14 @@
 All notable public changes to GraphShift-Lab. This project follows semantic
 versioning for the Python package and web app.
 
+## [Unreleased]
+
+- Added Stage 9 and the separately versioned shared-sample temporal evaluation protocol.
+- Added auditable Legacy, Random and Historical negative sampling, causal EdgeBank
+  with an optional window, and matched Logistic, MLP and Temporal GCN comparisons.
+- Added new/repeated pair and time-window diagnostics, paired seed differences,
+  a reproducible measured record, and bilingual controls in both temporal labs.
+
 ## [0.8.0] — 2026-12-25
 
 ### Added

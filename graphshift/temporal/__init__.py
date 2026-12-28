@@ -1,10 +1,21 @@
-"""Stage 4 temporal graph contracts, synthetic domains, causal link prediction, and records."""
+"""Temporal graph contracts, causal link prediction, and benchmark protocols."""
 
+from graphshift.temporal.benchmark import (
+    BenchmarkConfig,
+    build_stage9_record,
+    run_temporal_benchmark,
+)
+from graphshift.temporal.edgebank import predict_edgebank
 from graphshift.temporal.examples import (
     PAIR_FEATURE_NAMES,
+    NegativeStrategy,
+    PairGroup,
+    SamplingStep,
     TemporalExamples,
+    TemporalSample,
     build_temporal_examples,
     extract_pair_features,
+    sample_temporal_examples,
 )
 from graphshift.temporal.graphs import (
     TemporalGraph,
@@ -66,11 +77,15 @@ __all__ = [
     "PAIR_FEATURE_NAMES",
     "TEMPORAL_PRESETS",
     "TEMPORAL_SPECS",
+    "BenchmarkConfig",
     "LinkPredictionMetrics",
     "MetricAggregate",
+    "NegativeStrategy",
     "NeuralEvaluation",
     "NeuralSeedEvaluation",
     "NeuralTransferGap",
+    "PairGroup",
+    "SamplingStep",
     "Stage5Config",
     "Stage5ConfigError",
     "Stage5Protocol",
@@ -85,6 +100,7 @@ __all__ = [
     "TemporalGraph",
     "TemporalGraphSpec",
     "TemporalPairLogisticModel",
+    "TemporalSample",
     "TemporalSplit",
     "TemporalStudyConfig",
     "TemporalStudyProtocol",
@@ -92,6 +108,7 @@ __all__ = [
     "TransferGap",
     "build_stage4_record",
     "build_stage5_record",
+    "build_stage9_record",
     "build_temporal_examples",
     "chronological_split",
     "evaluate_link_predictions",
@@ -106,8 +123,11 @@ __all__ = [
     "list_temporal_specs",
     "load_temporal_study_config",
     "load_stage5_config",
+    "predict_edgebank",
     "predict_temporal_gcn",
+    "run_temporal_benchmark",
     "run_temporal_study",
+    "sample_temporal_examples",
     "run_stage5_study",
     "temporal_domain_compatibility",
     "validate_temporal_graph",
