@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 
 import numpy as np
 import torch
@@ -45,6 +46,46 @@ class TemporalExamples:
         """Number of sampled negative non-edges."""
 
         return int(self.labels.numel() - self.num_positives)
+
+
+class NegativeStrategy(StrEnum):
+    """Eligible non-edges at the prediction timestamp."""
+
+    LEGACY = "legacy"
+    RANDOM = "random"
+    HISTORICAL = "historical"
+
+
+class PairGroup(StrEnum):
+    """Membership in the strictly earlier interaction history."""
+
+    ALL = "all"
+    NEW = "new"
+    REPEAT = "repeat"
+
+
+@dataclass(frozen=True, slots=True)
+class SamplingStep:
+    timestep: int
+    seed: int
+    candidates: int
+    positives: int
+    requested: int
+    sampled: int
+
+    @property
+    def shortfall(self) -> int:
+        return self.requested - self.sampled
+
+
+@dataclass(frozen=True, slots=True)
+class TemporalSample:
+    examples: TemporalExamples
+    strategy: NegativeStrategy
+    group: PairGroup
+    seed: int
+    shortage_policy: str
+    steps: tuple[SamplingStep, ...]
 
 
 def all_undirected_pairs(num_nodes: int) -> torch.Tensor:
@@ -154,7 +195,40 @@ def build_temporal_examples(
     including ``t``. All pair features use history strictly before ``t``.
     """
 
+    return sample_temporal_examples(
+        graph,
+        tuple(sorted(set(int(step) for step in time_steps))),
+        strategy=NegativeStrategy.LEGACY,
+        seed=seed,
+        negatives_per_positive=negatives_per_positive,
+        recency_decay=recency_decay,
+        shortage_policy="raise",
+    ).examples
+
+
+def sample_temporal_examples(
+    graph: TemporalGraph,
+    time_steps: Sequence[int],
+    *,
+    strategy: NegativeStrategy,
+    seed: int,
+    negatives_per_positive: int = 1,
+    recency_decay: float = 3.0,
+    group: PairGroup = PairGroup.ALL,
+    shortage_policy: str = "take_available",
+) -> TemporalSample:
+    """Sample from a fixed, fully known node roster of canonical undirected pairs.
+
+    Current positives are excluded from every negative pool. Legacy admits
+    unseen pairs, Random admits any current non-edge, and Historical admits
+    only previously seen pairs. Diagnostics intersect these pools with group
+    membership before drawing negatives. A shortage can raise or keep all
+    available candidates without replacement. Every requested step is audited.
+    """
+
     validate_temporal_graph(graph)
+    strategy = NegativeStrategy(strategy)
+    group = PairGroup(group)
     seed = validate_seed(seed)
     if (
         isinstance(negatives_per_positive, bool)
@@ -162,66 +236,92 @@ def build_temporal_examples(
         or negatives_per_positive < 1
     ):
         raise ValueError("negatives_per_positive must be a positive integer.")
-    steps = tuple(sorted(set(int(step) for step in time_steps)))
+    if shortage_policy not in ("take_available", "raise"):
+        raise ValueError("shortage_policy must be take_available or raise.")
+    steps = tuple(time_steps)
     if not steps:
         raise ValueError("time_steps must contain at least one prediction time.")
-    if steps[0] < 0 or steps[-1] >= graph.spec.num_timesteps:
+    if any(
+        isinstance(step, bool)
+        or not isinstance(step, int)
+        or not 0 <= step < graph.spec.num_timesteps
+        for step in steps
+    ):
         raise ValueError("time_steps contain a value outside the graph horizon.")
+    steps = tuple(sorted(set(steps)))
     all_pairs = all_undirected_pairs(graph.spec.num_nodes)
     all_codes = all_pairs[:, 0] * graph.spec.num_nodes + all_pairs[:, 1]
+    edges = graph.edge_index.detach().to(device="cpu", dtype=torch.long)
+    event_codes = edges[0] * graph.spec.num_nodes + edges[1]
+    times = graph.timestamps.detach().cpu()
     pair_parts: list[torch.Tensor] = []
     label_parts: list[torch.Tensor] = []
     row_time_parts: list[torch.Tensor] = []
     feature_parts: list[np.ndarray] = []
     used_steps: list[int] = []
+    audit: list[SamplingStep] = []
 
     for timestep in steps:
-        positive_pairs = (
-            graph.edges_at(timestep).transpose(0, 1).detach().to(device="cpu", dtype=torch.long)
-        )
-        if positive_pairs.numel() == 0:
+        current = times == timestep
+        positive_pairs = edges[:, current].T
+        if not positive_pairs.numel() and shortage_policy == "raise" and group == PairGroup.ALL:
             raise ValueError(f"No positive edge events exist at timestep {timestep}.")
-        observed_mask = graph.timestamps <= timestep
-        observed = graph.edge_index[:, observed_mask].detach().to(device="cpu", dtype=torch.long)
-        observed_codes = observed[0] * graph.spec.num_nodes + observed[1]
-        candidate_mask = ~torch.isin(all_codes, observed_codes)
-        candidates = all_pairs[candidate_mask]
-        needed = int(positive_pairs.shape[0]) * negatives_per_positive
-        if needed > int(candidates.shape[0]):
+        history_codes = event_codes[times < timestep]
+        seen = torch.isin(all_codes, history_codes)
+        candidates_mask = ~torch.isin(all_codes, event_codes[current])
+        if strategy == NegativeStrategy.LEGACY:
+            candidates_mask &= ~seen
+        elif strategy == NegativeStrategy.HISTORICAL:
+            candidates_mask &= seen
+        if group != PairGroup.ALL:
+            repeat = torch.isin(event_codes[current], history_codes)
+            if group == PairGroup.NEW:
+                candidates_mask &= ~seen
+                positive_pairs = positive_pairs[~repeat]
+            else:
+                candidates_mask &= seen
+                positive_pairs = positive_pairs[repeat]
+
+        candidates = all_pairs[candidates_mask]
+        positives = positive_pairs.shape[0]
+        needed = positives * negatives_per_positive
+        available = candidates.shape[0]
+        if needed > available and shortage_policy == "raise":
+            pool = "unseen pairs" if strategy == NegativeStrategy.LEGACY else "candidates"
             raise ValueError(
                 f"Cannot sample {needed} negatives at timestep {timestep}; "
-                f"only {int(candidates.shape[0])} unseen pairs are available."
+                f"only {available} {pool} are available."
             )
-        sampling_generator = torch.Generator(device="cpu")
-        sampling_generator.manual_seed(resolve_negative_seed(seed, timestep))
-        negative_indices = torch.randperm(candidates.shape[0], generator=sampling_generator)[
-            :needed
-        ]
-        negative_pairs = candidates[negative_indices]
-        step_pairs = torch.cat((positive_pairs, negative_pairs), dim=0)
+        step_seed = resolve_negative_seed(seed, timestep)
+        sampled = min(needed, available)
+        audit.append(SamplingStep(timestep, step_seed, available, positives, needed, sampled))
+        if not positives:
+            continue
+        generator = torch.Generator(device="cpu").manual_seed(step_seed)
+        negative_pairs = candidates[torch.randperm(available, generator=generator)[:sampled]]
+        step_pairs = torch.cat((positive_pairs, negative_pairs))
         step_labels = torch.cat(
-            (
-                torch.ones(positive_pairs.shape[0], dtype=torch.long),
-                torch.zeros(negative_pairs.shape[0], dtype=torch.long),
-            ),
-            dim=0,
+            (torch.ones(positives, dtype=torch.long), torch.zeros(sampled, dtype=torch.long))
         )
-        step_features = extract_pair_features(
-            graph,
-            step_pairs,
-            cutoff=timestep,
-            recency_decay=recency_decay,
+        feature_parts.append(
+            extract_pair_features(graph, step_pairs, cutoff=timestep, recency_decay=recency_decay)
         )
         pair_parts.append(step_pairs)
         label_parts.append(step_labels)
-        row_time_parts.append(torch.full((step_labels.numel(),), timestep, dtype=torch.long))
-        feature_parts.append(step_features)
+        row_time_parts.append(torch.full_like(step_labels, timestep))
         used_steps.append(timestep)
 
-    return TemporalExamples(
-        pairs=torch.cat(pair_parts, dim=0).contiguous(),
-        labels=torch.cat(label_parts, dim=0).contiguous(),
-        features=np.concatenate(feature_parts, axis=0),
+    examples = TemporalExamples(
+        pairs=torch.cat(pair_parts) if pair_parts else torch.empty((0, 2), dtype=torch.long),
+        labels=torch.cat(label_parts) if label_parts else torch.empty(0, dtype=torch.long),
+        features=(
+            np.concatenate(feature_parts)
+            if feature_parts
+            else np.empty((0, len(PAIR_FEATURE_NAMES)), dtype=np.float32)
+        ),
         time_steps=tuple(used_steps),
-        row_timesteps=torch.cat(row_time_parts, dim=0).contiguous(),
+        row_timesteps=torch.cat(row_time_parts)
+        if row_time_parts
+        else torch.empty(0, dtype=torch.long),
     )
+    return TemporalSample(examples, strategy, group, seed, shortage_policy, tuple(audit))

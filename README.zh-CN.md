@@ -13,7 +13,7 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Tests 280 passed](https://img.shields.io/badge/tests-280%20passed-success)](https://github.com/dezhi-research/GraphShift-Lab)
+[![Tests 292 passed](https://img.shields.io/badge/tests-292%20passed-success)](https://github.com/dezhi-research/GraphShift-Lab)
 [![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
 [![UI English / 简体中文](https://img.shields.io/badge/UI-English%20%2F%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0F766E)](#stage-6中英双语网页)
 
@@ -21,13 +21,14 @@
 
 <img src="docs/images/neural-temporal-lab-zh.png" alt="中文 Neural temporal lab：Temporal GCN 指标与负结果提示" width="94%" />
 
-**八个阶段、一个浏览器工作台、无需 GPU。**  
+**九个阶段、一个浏览器工作台、无需 GPU。**
+
 从图域诊断、受控偏移、GCN 域适应，到因果时序链接预测、神经时序模型、完整的
 English / 简体中文界面、可复现的 CPU-only Docker 部署包，以及已公开发布的 GHCR 镜像与社区版本。
 
 </div>
 
-GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**本阶段（Stage 8，v0.8.0）以网页版为主要使用方式**，整个网页界面支持 English / 简体中文即时切换，并提供 CPU-only Docker / Compose 部署、GHCR 公开镜像、GitHub Release 与社区贡献文档：
+GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台。**网页版为主要使用方式**，整个网页界面支持 English / 简体中文即时切换，并提供 CPU-only Docker / Compose 部署、GHCR 公开镜像、GitHub Release 与社区贡献文档：
 
 - **Overview**：并排查看源域 / 目标域图，检查完整图统计、交互式结构和度/类别分布。
 - **Shift lab**：用可控配方修改目标域特征、边和标签，查看偏移摘要及非神经基线结果。
@@ -42,7 +43,7 @@ GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台�
 - **泄漏隔离是一等设计约束**：目标域测试标签不参与拟合/选参；时序特征只看预测时间之前的历史；
 - **诚实的科研表达**：Stage 5 默认神经模型没有超过 Stage 4 基线，我们把这个负结果放在网页、方法论和文档里；
 - **网页优先 + 双语**：6 个页面、侧栏语言切换、`?lang=zh` 可收藏链接、直达实验链接、Windows 一键启动；
-- **CPU 离线可复现**：280 个离线测试通过、Ruff 检查、精确随机种子、配置与 JSON 记录；
+- **CPU 离线可复现**：292 个离线测试通过、Ruff 检查、精确随机种子、配置与 JSON 记录；
 - **可部署**：CPU-only Dockerfile、非 root 用户、健康检查、Compose、GitHub Actions 容器构建与 HTTP/import 冒烟测试；
 - **已公开发布**：可从 GHCR 直接拉取 CPU-only 镜像；v0.8.0 GitHub Release、CHANGELOG、贡献指南、安全策略与 Issue/PR 模板齐全；
 - **开源 MIT**：模块化代码与清晰扩展点，适合教学、实验原型与进一步研究。
@@ -50,6 +51,22 @@ GraphShift-Lab 是一个面向图分布偏移与图域适应的科研工作台�
 默认 Synthetic Source / Synthetic Target 数据对可完全离线使用。网页默认不依赖 CUDA 或 PyGDA；Stage 3 的 PyGDA / 外部适应算法适配器尚未集成，当前实现的是项目内置的两层 GCN 与 CORAL-GCN。Stage 4/5 使用独立的时间域数据对，不替代侧栏的静态节点分类数据集选择。Stage 5 默认合成切分上的神经源域迁移结果**没有超过 Stage 4 的 pair-logistic 基线**，页面和 README 都明确标为负结果。
 
 ![GraphShift-Lab 网页 Overview](docs/images/dashboard.png)
+
+## Stage 9 时序评价基准
+
+在 **时序实验室** 或 **神经时序实验室** 的 **评价协议** 中选择 **Stage 9 共享样本基准**。
+运行后可比较时序逻辑回归、EdgeBank、配对特征 MLP、仅时序 GCN、时序 GCN + 配对特征。
+页面可切换负采样策略和监督口径，并查看新边、重复边、时间窗口和配对消融结果。
+两个页面默认仍呈现原版 Stage 4/5 协议。
+
+```bash
+python -m experiments.run_stage9_benchmark --output experiments/results/stage9.json
+```
+
+源域迁移仅用源域训练标签，目标域监督参考独立使用目标域训练标签。
+记录分别保存数据生成、负采样和模型初始化种子。默认实验使用单一合成域对和固定负采样种子，
+三次初始化产生的差异只描述当前实验条件。详见[协议与实测结果](docs/experiments/stage9.md)
+和[完整 JSON 记录](docs/experiments/stage9-v1.json)。
 
 ## Stage 8：GHCR 镜像与社区发布
 

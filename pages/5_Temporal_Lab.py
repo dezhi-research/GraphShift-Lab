@@ -20,6 +20,7 @@ from graphshift.temporal import (
     run_temporal_study,
     temporal_domain_compatibility,
 )
+from graphshift.temporal.benchmark_ui import render_stage9, use_stage9
 from graphshift.ui import (
     ROOT,
     get_workspace_selection,
@@ -196,6 +197,10 @@ def main() -> None:
     base_config = load_config(ROOT / "configs" / "stage1.json")
     selection = get_workspace_selection(base_config)
     render_back_link()
+    if use_stage9("temporal", 4):
+        render_stage9(selection.seed, "temporal")
+        render_footer()
+        return
     render_page_header(
         localize("STAGE 4 / DYNAMIC LINK PREDICTION", "STAGE 4 / 动态链接预测"),
         localize("Temporal lab", "时序实验室"),

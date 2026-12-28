@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from graphshift.i18n import get_active_locale
+from graphshift.i18n import get_active_locale, localize
 from graphshift.i18n import translate as _
 from graphshift.ui import render_back_link, render_footer, render_page_header
 
@@ -198,6 +198,52 @@ def _render_chinese_methodology() -> None:
     )
 
 
+def _render_stage9_methodology() -> None:
+    st.markdown(
+        localize(
+            """
+            ### 12. Stage 9 temporal evaluation
+
+            `temporal_shared_sample_benchmark_v1` scores a fixed roster of undirected,
+            non-loop pairs. Legacy uses pairs unseen through the prediction time.
+            Random uses all pairs absent at that time. Historical uses earlier
+            pairs absent at that time. Each sampler draws without replacement and
+            records candidate counts, seeds and any shortfall. New and repeated pairs
+            use separate candidate pools with matching history membership.
+
+            Models share the same target test rows for each sampler and diagnostic.
+            Source transfer fits on source training labels. The independent
+            target-supervised reference fits on target training labels. Settings and
+            training samples are fixed across test strategies. There is no selection
+            or refit. At each prediction, previous timestamps are available as history
+            for pair features, Temporal GCN and EdgeBank. EdgeBank can use a finite window.
+
+            ROC-AUC, AP and F1 at 0.5 are unavailable on empty or single-class slices.
+            Seed averages, sample standard deviations and paired deltas describe
+            initialization variation on the same synthetic graph pair and sample.
+            The CLI record contains separate data, sampling and initialization seeds.
+            """,
+            """
+            ### 12. Stage 9 时序评价
+
+            `temporal_shared_sample_benchmark_v1` 在固定节点集合上评价无向、无自环的节点对。
+            Legacy 从截至预测时刻未出现过的节点对采样。Random 从该时刻未交互的全部节点对采样。
+            Historical 从过去出现过且当前未交互的节点对采样。采样无放回，并记录候选数量、
+            种子和缺额。新边与重复边各自使用历史属性一致的候选池。
+
+            同一采样策略和诊断分组下，各模型共享目标域测试样本。源域迁移使用源域训练标签，
+            独立的目标域监督参考使用目标域训练标签。切换测试采样策略时训练设置和样本固定，
+            无选参或重拟合。配对特征、时序 GCN 和 EdgeBank 在预测时只使用更早时刻的历史，
+            EdgeBank 可设有限窗口。
+
+            空样本或单类别分组的 ROC-AUC、AP 和 F1 @0.5 均标记为不可计算。种子均值、
+            样本标准差和配对差值描述在同一组合成数据及采样样本上的初始化变化。
+            命令行记录分别保存数据、采样和初始化种子。
+            """,
+        )
+    )
+
+
 def main() -> None:
     """Render the methodology, leakage rules, and limitations reference."""
 
@@ -209,6 +255,7 @@ def main() -> None:
     )
     if get_active_locale() == "zh":
         _render_chinese_methodology()
+        _render_stage9_methodology()
         render_footer(show_method_link=False)
         return
 
@@ -523,13 +570,14 @@ def main() -> None:
             <li>Real Planetoid datasets require network access on first download; later runs use local PyG files and the GraphShift tensor cache.</li>
             <li>Graph statistics assume unweighted simple graphs. Edge weights and parallel-edge multiplicity are not modeled.</li>
             <li>Node-link rendering omits arrowheads for directed inputs; all built-in datasets are undirected.</li>
-            <li>Only the English message catalog is bundled; the translation hook and fallback behavior are in place for future locales.</li>
+            <li>The UI includes English and Simplified Chinese. English is the fallback for missing messages.</li>
             <li>Python is restricted to 3.11 and PyTorch to the 2.7 series for the validated CPU dependency set.</li>
           </ul>
         </div>
         """,
         unsafe_allow_html=True,
     )
+    _render_stage9_methodology()
     render_footer(show_method_link=False)
 
 

@@ -13,7 +13,7 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![Streamlit 1.69](https://img.shields.io/badge/Streamlit-1.69.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![Tests 280 passed](https://img.shields.io/badge/tests-280%20passed-success)](#testing-and-linting)
+[![Tests 292 passed](https://img.shields.io/badge/tests-292%20passed-success)](#testing-and-linting)
 [![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
 [![UI Bilingual](https://img.shields.io/badge/UI-English%20%2F%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0F766E)](#bilingual-web-interface)
 
@@ -21,11 +21,12 @@
 
 <img src="docs/images/neural-temporal-lab.png" alt="GraphShift-Lab Neural temporal lab with Temporal GCN metrics and negative-result callout" width="94%" />
 
-**Eight stages, one browser workspace, zero GPU required.**  
+**Nine stages, one browser workspace, zero GPU required.**
+
 From inspecting graph domains and applying controlled shifts to GCN adaptation,
 causal dynamic link prediction, neural temporal models, a fully bilingual
 English / 简体中文 interface, a CPU-only Docker deployment package, and a
-published GHCR container + community release.
+published GHCR container + community release, through to matched temporal evaluation.
 
 </div>
 
@@ -67,12 +68,12 @@ included. A public hosted Streamlit URL is still not claimed.
   **English / 简体中文** switch that covers navigation, controls, charts, callouts,
   tables and methodology.
 - **CPU-first and reproducible.** Seeded synthetic data and CPU-only models work
-  offline; explicit seeds, isolated RNG state, typed configs, 280 passing
+  offline; explicit seeds, isolated RNG state, typed configs, 292 passing
 offline tests, Ruff checks and real Planetoid adapter tests are included.
 - **Permission to explore.** MIT licensed, modular packages, documented
   extension points and a roadmap that names what is still *Planned*.
 
-## Eight stages at a glance
+## Nine stages at a glance
 
 | Stage | Web lab | What it demonstrates | Headline result (default synthetic setup) |
 | --- | --- | --- | --- |
@@ -84,10 +85,30 @@ offline tests, Ruff checks and real Planetoid adapter tests are included.
 | **6 — Share** | Bilingual web UI | English / 简体中文 switching, direct lab URLs, one-click launch, public documentation | Toggle in sidebar; `/?lab=neural&lang=zh&seed=42` |
 | **7 — Deploy** | CPU-only Docker · Compose · Container CI | Reproducible non-root image, `PORT` support, stdlib health check, image build + HTTP smoke workflow, deployment guide | `docker build -t graphshift-lab:local .` → `http://127.0.0.1:8501/` |
 | **8 — Distribute** | GHCR · GitHub Release · community files | Pullable versioned CPU image, release notes, contributing/security/conduct docs, issue forms and PR checklist | `docker pull ghcr.io/dezhi-research/graphshift-lab:latest` |
+| **9 — Evaluate** | Temporal lab · Neural temporal lab | Shared test samples, three negative samplers, EdgeBank, ablations and temporal slices | See the [measured Stage 9 run](docs/experiments/stage9.md) |
 
 > The table is a quick orientation, **not** a leaderboard. See
 > [Selected measured results](#selected-measured-results) for full metric names,
 > seed variability and interpretation boundaries. No significance tests are claimed.
+
+## Stage 9 temporal benchmark
+
+In **Temporal lab** or **Neural temporal lab**, choose **Stage 9 shared-sample
+benchmark** under **Evaluation protocol**. Run it to compare Temporal Logistic,
+EdgeBank, Pair-feature MLP, Temporal GCN Only, and Temporal GCN + Pair Features.
+Use the strategy and training-regime controls to inspect overall, new-pair,
+repeat-pair and time-window diagnostics. Both pages open on their original
+Stage 4/5 protocols by default.
+
+```bash
+python -m experiments.run_stage9_benchmark --output experiments/results/stage9.json
+```
+
+The benchmark uses fixed source-only training for transfer and a separate
+target-train reference. It records data, sampling and model seeds independently.
+See the [protocol and measured experiment](docs/experiments/stage9.md) and the
+[full JSON record](docs/experiments/stage9-v1.json) for counts, missing metrics
+and paired comparisons.
 
 ## What is implemented
 
@@ -177,7 +198,7 @@ persists across pages in the session and translates:
 - section headings, metric labels, table columns and expander labels;
 - callouts, methodology, interpretation boundaries and footers;
 - graph/chart labels, hover text and axis titles;
-- Chinese Methodology with 11 sections (including the Stage 5 negative result).
+- Chinese Methodology with 12 sections (including the Stage 5 negative result).
 
 You can also pin the language in a bookmarkable URL:
 `/?lab=neural&lang=zh&seed=42` opens the Neural temporal lab in Chinese with seed
