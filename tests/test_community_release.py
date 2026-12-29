@@ -111,10 +111,10 @@ def test_changelog_and_readmes_describe_public_distribution_and_release() -> Non
         assert phrase in changelog
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for phrase in (
-        "ghcr.io/dezhi-research/graphshift-lab:latest",
+        "pkgs/container/graphshift-lab",
         "releases/tag/v0.8.0",
         "docs/experiment-guide.md",
-        "`v0.8.0`",
+        "docs/deployment.md#public-access",
         "CONTRIBUTING.md",
         "SECURITY.md",
         "CHANGELOG.md",
@@ -123,13 +123,17 @@ def test_changelog_and_readmes_describe_public_distribution_and_release() -> Non
         assert phrase in readme
     chinese = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
     for phrase in (
-        "ghcr.io/dezhi-research/graphshift-lab:latest",
+        "pkgs/container/graphshift-lab",
         "releases/tag/v0.8.0",
-        "`v0.8.0`",
+        "docs/deployment.md#public-access",
         "CONTRIBUTING.md",
         "CHANGELOG.md",
     ):
         assert phrase in chinese
+    for document in (readme, chinese):
+        assert "127.0.0.1" not in document
+        assert "localhost" not in document
+        assert "preview.chatgpt.site" not in document
 
 
 def test_deployment_guide_documents_prebuilt_ghcr_image_and_publish_tags() -> None:
