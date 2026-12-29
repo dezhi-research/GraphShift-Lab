@@ -6,45 +6,15 @@
 [![Release v0.8.0](https://img.shields.io/badge/release-v0.8.0-0F766E)](https://github.com/dezhi-research/GraphShift-Lab/releases/tag/v0.8.0)
 [![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
 
-[English](README.md) · [快速开始](#快速开始) · [实验室导览](#实验室导览) · [时序基准](#时序基准) · [项目文档](#项目文档)
+[English](README.md) · [在线访问](#在线访问) · [实验室导览](#实验室导览) · [时序基准](#时序基准) · [项目文档](#项目文档)
 
 并排比较源域图与目标域图，对目标图施加受控偏移，再观察模型在独立测试集上的表现。Streamlit 界面支持简体中文和英语，可在 CPU 上运行。内置合成图可直接使用，无需下载数据集。
 
 ![GraphShift-Lab 中文概览，展示并排的图视图与域统计](docs/images/dashboard-zh.png)
 
-## 快速开始
+## 在线访问
 
-可使用发布镜像运行 `v0.8.0`。镜像支持 `linux/amd64`。
-
-```bash
-docker pull ghcr.io/dezhi-research/graphshift-lab:latest
-docker run --rm -p 127.0.0.1:8501:8501 ghcr.io/dezhi-research/graphshift-lab:latest
-```
-
-在浏览器打开 [http://127.0.0.1:8501](http://127.0.0.1:8501)。如需运行下文的时序基准，请安装包含该基准的源码版本。[部署文档](docs/deployment.md)提供固定镜像版本、本地构建和 Compose 用法。
-
-<details>
-<summary>用 Python 3.11 运行源码</summary>
-
-在仓库根目录创建并激活虚拟环境。
-
-| 平台 | 命令 |
-| --- | --- |
-| Linux / macOS | 先执行 `python3.11 -m venv .venv`，再执行 `source .venv/bin/activate` |
-| Windows PowerShell | 先执行 `py -3.11 -m venv .venv`，再执行 `.\.venv\Scripts\Activate.ps1` |
-
-先安装 CPU 版 PyTorch，再安装锁定版本的项目依赖。
-
-```bash
-python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements.txt
-python -m pip install -e . --no-deps
-python -m streamlit run app.py
-```
-
-Windows 用户也可通过 [Open-GraphShift-Lab.cmd](Open-GraphShift-Lab.cmd) 启动已经安装依赖的源码版本并直达实验室。
-
-</details>
+公开演示尚未上线。可以先浏览下方的实验室截图，或直接查看[实测结果](docs/experiments/stage9.md)和[实验记录](docs/experiments/stage9-v1.json)。
 
 ## 实验室导览
 
@@ -56,7 +26,7 @@ Windows 用户也可通过 [Open-GraphShift-Lab.cmd](Open-GraphShift-Lab.cmd) �
 | **时序实验室** | 按时间划分比较仅使用历史的节点对预测器。在时序基准中查看负采样、基线及不同边子集的结果。 |
 | **神经时序实验室** | 运行快照式 Temporal GCN，在时序基准中比较仅节点对特征、仅图模型和融合模型。 |
 
-本地服务启动后，可直达[偏移实验室](http://127.0.0.1:8501/?lab=shift&lang=zh)、[适应实验室](http://127.0.0.1:8501/?lab=adaptation&lang=zh)、[时序实验室](http://127.0.0.1:8501/?lab=temporal&lang=zh)和[神经时序实验室](http://127.0.0.1:8501/?lab=neural&lang=zh)。也可在侧栏通过 **Language / 语言** 切换界面。
+可在侧栏通过 **Language / 语言** 切换界面。
 
 <details>
 <summary>查看实验室截图</summary>
@@ -77,13 +47,7 @@ Windows 用户也可通过 [Open-GraphShift-Lab.cmd](Open-GraphShift-Lab.cmd) �
 | 负采样的影响 | 切换 Legacy、Random 和 Historical，观察模型在不同测试候选池上的表现。各策略共用同一组训练结果。 |
 | 结果差异来自哪里 | 查看新边、重复边、时间窗口和配对模型差值。源域迁移与目标域监督参考分别报告。 |
 
-### 复现实验
-
-在仓库根目录运行。
-
-```bash
-python -m experiments.run_stage9_benchmark --output experiments/results/stage9.json
-```
+### 实验结果
 
 在一个合成域对、三组模型初始化种子的实验中，源域迁移 MLP 在 Legacy、Random、Historical 下的目标测试 ROC-AUC 均值分别为 **0.610、0.510、0.440**。[协议与完整结果](docs/experiments/stage9.md)解释了各策略的候选池和结果波动。[JSON 记录](docs/experiments/stage9-v1.json)包含种子、逐次指标和采样计数。
 
@@ -93,19 +57,10 @@ python -m experiments.run_stage9_benchmark --output experiments/results/stage9.j
 | --- | --- |
 | 早期实验协议、复现命令与实测结果 | [历史实验指南](docs/experiment-guide.md) |
 | 仓库结构与评估隔离 | [架构文档](docs/architecture.md) |
-| Docker、Compose 与健康检查 | [部署文档](docs/deployment.md) |
+| 部署与发布 | [公开部署](docs/deployment.md#public-access) · [部署文档](docs/deployment.md) · [发布镜像](https://github.com/dezhi-research/GraphShift-Lab/pkgs/container/graphshift-lab) |
 | 版本变更 | [更新日志](CHANGELOG.md) · [最新发布](https://github.com/dezhi-research/GraphShift-Lab/releases/latest) |
 | 参与项目 | [贡献指南](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [行为准则](CODE_OF_CONDUCT.md) |
 
 时序基准使用共享节点和静态特征的合成事件流。结果适用于这些事件流和所测训练预算。Cora、CiteSeer 和 PubMed 可用于静态图观察，首次使用时由 PyTorch Geometric 下载。
-
-## 开发检查
-
-```bash
-python -m pip install -e ".[dev]"
-ruff check .
-ruff format --check .
-pytest
-```
 
 引用信息见 [CITATION.cff](CITATION.cff)。项目采用 [MIT 许可证](LICENSE)。

@@ -1,6 +1,26 @@
 # Historical experiment guide
 
-These commands and results document the Stage 1–8 workflows. The current temporal benchmark has its own [Stage 9 protocol and run record](experiments/stage9.md). Run commands from the repository root after [installing dependencies](../README.md#quick-start).
+These commands and results document the Stage 1–8 workflows. The current temporal benchmark has its own [Stage 9 protocol and run record](experiments/stage9.md). Run commands from the repository root after [installing dependencies](#python-setup).
+
+## Python setup
+
+Create and activate a virtual environment in the repository root.
+
+| Platform | Commands |
+| --- | --- |
+| Linux / macOS | `python3.11 -m venv .venv`, then `source .venv/bin/activate` |
+| Windows PowerShell | `py -3.11 -m venv .venv`, then `.\.venv\Scripts\Activate.ps1` |
+
+Install the CPU build of PyTorch first, followed by the pinned project dependencies.
+
+```bash
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
+python -m streamlit run app.py
+```
+
+On Windows, [Open-GraphShift-Lab.cmd](../Open-GraphShift-Lab.cmd) can start an installed checkout and open a lab directly.
 
 ## Eight stages at a glance
 
