@@ -6,7 +6,7 @@
 [![Release v0.8.0](https://img.shields.io/badge/release-v0.8.0-0F766E)](https://github.com/dezhi-research/GraphShift-Lab/releases/tag/v0.8.0)
 [![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
 
-[English](README.md) · [在线访问](#在线访问) · [实验室导览](#实验室导览) · [时序基准](#时序基准) · [项目文档](#项目文档)
+[English](README.md) · [在线体验](https://graphshift-lab.pithyebony2048.chatgpt.site) · [实验室导览](#实验室导览) · [时序基准](#时序基准) · [项目文档](#项目文档)
 
 并排比较源域图与目标域图，对目标图施加受控偏移，再观察模型在独立测试集上的表现。Streamlit 界面支持简体中文和英语，可在 CPU 上运行。内置合成图可直接使用，无需下载数据集。
 
@@ -14,7 +14,7 @@
 
 ## 在线访问
 
-公开演示尚未上线。可以先浏览下方的实验室截图，或直接查看[实测结果](docs/experiments/stage9.md)和[实验记录](docs/experiments/stage9-v1.json)。
+**[打开浏览器实验台](https://graphshift-lab.pithyebony2048.chatgpt.site)**即可比较合成图、调整边和标签偏移，并下载实验记录。浏览器版计算图结构指标，下方介绍的完整 Python 实验室包含模型训练与基准评估。
 
 ## 实验室导览
 

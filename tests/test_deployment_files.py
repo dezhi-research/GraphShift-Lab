@@ -72,8 +72,8 @@ def test_deployment_guide_covers_docker_compose_cloud_and_honest_hosting_boundar
         "docker compose up --build",
         "Streamlit Community Cloud",
         "## Public access",
-        "The repository does not list a live public app yet.",
-        "No public hosted URL is claimed.",
+        "public browser lab",
+        "To host the full Python lab with the training workflows",
         "No uploaded data, API keys or GPU are required for the default synthetic demo.",
     ):
         assert phrase in guide
