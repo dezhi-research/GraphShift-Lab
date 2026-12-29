@@ -71,7 +71,8 @@ def test_deployment_guide_covers_docker_compose_cloud_and_honest_hosting_boundar
         "docker build --tag graphshift-lab:local .",
         "docker compose up --build",
         "Streamlit Community Cloud",
-        "A public hosted Streamlit URL is **not** included in this release.",
+        "## Public access",
+        "The repository does not list a live public app yet.",
         "No public hosted URL is claimed.",
         "No uploaded data, API keys or GPU are required for the default synthetic demo.",
     ):

@@ -4,11 +4,21 @@ GraphShift-Lab is a CPU-only Streamlit app. The repository is public and the
 default synthetic workspace is fully offline; no secrets or external APIs are
 needed for the main demo.
 
-> A public hosted Streamlit URL is **not** included in this release. The files
-> below make deployment reproducible; creating a live URL requires a hosting
-> account or server. Docker was not available in the local verification VM, so
-> the image build is verified by the GitHub Actions **Container** workflow
-> instead of a local Docker daemon.
+## Public access
+
+Deploy the app to [Streamlit Community Cloud](#option-b--streamlit-community-cloud)
+or [a CPU container host](#option-c--small-cpu-vm--container-host) and share the
+host-assigned HTTPS URL. The repository does not list a live public app yet.
+The Docker commands below use `127.0.0.1` for access from the computer running
+Docker.
+
+Before sharing or adding the link to either README:
+
+1. Set the hosted app's visibility to **Public**.
+2. Open the HTTPS URL in a private browser window with the hosting account
+   signed out. Confirm that Overview loads and open one experiment lab.
+3. Share the verified HTTPS URL. For a direct lab link, add
+   `/?lab=temporal&lang=zh` to the deployed origin.
 
 ## Published GHCR image (fastest)
 
@@ -101,7 +111,8 @@ The repository is public, so a maintainer can deploy without building a server:
 2. Choose **Create app** / **Deploy an app** → **Deploy from GitHub**.
 3. Repository: `dezhi-research/GraphShift-Lab`; branch: `main`; main file:
    `app.py`; Python version: `3.11`.
-4. Leave secrets empty; advanced options are optional. Deploy.
+4. Deploy with the secrets field empty. The default synthetic demo needs no secrets.
+   Open the app settings and make the app public.
 5. First build may take several minutes because PyTorch is large. Confirm the
    health URL (normally `https://<app-name>.streamlit.app/_stcore/health`) and
    then open `/?lab=neural&lang=zh&seed=42`.
