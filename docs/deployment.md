@@ -6,9 +6,13 @@ needed for the main demo.
 
 ## Public access
 
-Deploy the app to [Streamlit Community Cloud](#option-b--streamlit-community-cloud)
-or [a CPU container host](#option-c--small-cpu-vm--container-host) and share the
-host-assigned HTTPS URL. The repository does not list a live public app yet.
+The [public browser lab](https://graphshift-lab.pithyebony2048.chatgpt.site)
+supports graph comparison, structural perturbations, and JSON downloads. It runs
+in the visitor's browser.
+
+To host the full Python lab with the training workflows, deploy it to
+[Streamlit Community Cloud](#option-b--streamlit-community-cloud) or
+[a CPU container host](#option-c--small-cpu-vm--container-host).
 The Docker commands below use `127.0.0.1` for access from the computer running
 Docker.
 
@@ -123,7 +127,7 @@ Notes:
   `torch==2.7.1` and `streamlit==1.69.0`. If the hosted builder cannot satisfy
   a pin, use Docker on a small CPU VM/container host instead.
 - Streamlit Community Cloud was **not** configured or verified in this release
-  because it requires a hosting-account sign-in. No public hosted URL is claimed.
+  because it requires a hosting-account sign-in.
 - No uploaded data, API keys or GPU are required for the default synthetic demo.
 
 ## Option C — small CPU VM / container host

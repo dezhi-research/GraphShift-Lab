@@ -6,7 +6,7 @@
 [![Release v0.8.0](https://img.shields.io/badge/release-v0.8.0-0F766E)](https://github.com/dezhi-research/GraphShift-Lab/releases/tag/v0.8.0)
 [![License MIT](https://img.shields.io/badge/license-MIT-22C55E)](LICENSE)
 
-[简体中文](README.zh-CN.md) · [Online access](#online-access) · [Explore the labs](#explore-the-labs) · [Temporal benchmark](#temporal-benchmark) · [Documentation](#documentation)
+[简体中文](README.zh-CN.md) · [Try online](https://graphshift-lab.pithyebony2048.chatgpt.site) · [Explore the labs](#explore-the-labs) · [Temporal benchmark](#temporal-benchmark) · [Documentation](#documentation)
 
 Compare source and target graphs, apply a controlled shift, and see how models respond on held-out data. The Streamlit interface runs on CPU and supports English and Simplified Chinese. Built-in synthetic graphs let you start without downloading a dataset.
 
@@ -14,7 +14,7 @@ Compare source and target graphs, apply a controlled shift, and see how models r
 
 ## Online access
 
-A public demo is pending deployment. Explore the screenshots below or browse the [measured results](docs/experiments/stage9.md) and [experiment record](docs/experiments/stage9-v1.json).
+**[Open the browser lab](https://graphshift-lab.pithyebony2048.chatgpt.site)** to compare synthetic graphs, adjust edge and label shifts, and download your experiment record. The browser lab computes structural metrics. The full Python lab below provides model training and benchmark runs.
 
 ## Explore the labs
 
