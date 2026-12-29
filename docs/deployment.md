@@ -110,22 +110,20 @@ docker run --rm -e PORT=9000 -p 9000:9000 graphshift-lab:local
 
 The repository is public, so a maintainer can deploy without building a server:
 
-1. Sign in at <https://share.streamlit.io/> with the GitHub account that owns
-   `dezhi-research/GraphShift-Lab` (or has access).
-2. Choose **Create app** / **Deploy an app** → **Deploy from GitHub**.
-3. Repository: `dezhi-research/GraphShift-Lab`; branch: `main`; main file:
-   `app.py`; Python version: `3.11`.
-4. Deploy with the secrets field empty. The default synthetic demo needs no secrets.
-   Open the app settings and make the app public.
-5. First build may take several minutes because PyTorch is large. Confirm the
-   health URL (normally `https://<app-name>.streamlit.app/_stcore/health`) and
-   then open `/?lab=neural&lang=zh&seed=42`.
+1. Open the [maintainer deployment form](https://share.streamlit.io/deploy?repository=dezhi-research%2FGraphShift-Lab&branch=main&mainModule=app.py)
+   and sign in with an account that has access to the repository.
+2. Confirm the repository is `dezhi-research/GraphShift-Lab`, the branch is
+   `main`, and the entry file is `app.py`. Select Python **3.11** under
+   **Advanced settings**. The default synthetic demo needs no secrets.
+3. Deploy, then use the app's sharing settings to allow public access.
+4. Verify the assigned HTTPS URL while signed out. Open the overview, run an
+   experiment, and share the URL with visitors.
 
 Notes:
 
-- This repository's requirements include pinned packages, including
-  `torch==2.7.1` and `streamlit==1.69.0`. If the hosted builder cannot satisfy
-  a pin, use Docker on a small CPU VM/container host instead.
+- On Linux x86-64 with CPython 3.11, the requirements select the official
+  PyTorch 2.7.1 CPU wheel. Dependencies and models can take time to load on
+  the first visit after deployment or a restart.
 - Streamlit Community Cloud was **not** configured or verified in this release
   because it requires a hosting-account sign-in.
 - No uploaded data, API keys or GPU are required for the default synthetic demo.
